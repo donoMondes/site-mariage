@@ -18,13 +18,17 @@ Site du mariage. C'est un site statique (HTML, CSS, JS) prêt pour GitHub Pages,
 
 ## À personnaliser
 
-- **Textes** : tout est dans `index.html` (lieu, horaires, hébergements, liste, FAQ). Les liens à remplacer sont les `href="#"`.
+- **Textes** : tout est dans `index.html` (lieu, horaires, FAQ). Les liens à remplacer sont les `href="#"`.
 - **Date du compte à rebours** : en haut de `assets/js/main.js`, dans `CONFIG.ceremony`.
 - **Lien du Google Form** : dans Google Forms, clique sur **Envoyer → icône lien**, coche « Raccourcir l'URL », puis copie le lien (`https://forms.gle/…`). Colle-le à deux endroits :
   1. dans `assets/js/main.js`, à la ligne `CONFIG.rsvpUrl` ;
   2. dans `index.html`, en remplaçant partout `https://forms.gle/VOTRE-FORMULAIRE` (« Rechercher et remplacer »). Ce lien sert si le JavaScript ne charge pas.
 
   Un clic sur « Répondre à l'invitation » joue l'animation de la lettre (≈ 3 s), puis ouvre le formulaire dans le même onglet. Si l'appareil demande moins d'animations, le formulaire s'ouvre directement dans un nouvel onglet.
+
+## Page « Les lieux »
+
+`lieu.html` présente l'église (cérémonie), puis le Château Arribas (réception), avec un plan Google Maps intégré et des boutons Itinéraire, Waze et Copier l'adresse. Pour les photos, dépose `assets/img/eglise.webp` et `assets/img/chateau.webp` (format paysage 4:3, environ 900 px de large) : elles apparaissent posées sur le plan, comme des tirages. Tant qu'un fichier manque, son cadre est simplement masqué. Les horaires (15h00 à l'église, 18h00 au château) sont repris dans `lieu.html` et dans le programme d'`index.html`.
 
 ## Notes
 

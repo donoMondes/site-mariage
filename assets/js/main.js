@@ -14,6 +14,7 @@ const CONFIG = {
   const motionOK = root.classList.contains('motion') && window.gsap;
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+  const isHome = !!$('.hero');
 
   if (window.gsap) gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -53,7 +54,7 @@ const CONFIG = {
     heroTimeline();
   }
 
-  if (motionOK && !seenIntro) {
+  if (isHome && motionOK && !seenIntro) {
     document.body.style.overflow = 'hidden';
     const seal = $('.intro__seal');
     gsap.timeline()
@@ -68,13 +69,14 @@ const CONFIG = {
       .add(() => { intro.remove(); try { sessionStorage.setItem('sd-intro', 1); } catch {} });
   } else {
     intro && intro.remove();
-    startHero();
+    if (isHome) startHero();
   }
 
   /* ═════════ Scroll motion ═════════ */
   if (motionOK) {
     const mm = gsap.matchMedia();
 
+    if (isHome) {
     // Parallaxe du hero : chaque objet à sa propre profondeur
     gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1 } })
       .to('.obj--pochette', { yPercent: -18, ease: 'none' }, 0)
@@ -95,9 +97,11 @@ const CONFIG = {
       addEventListener('pointermove', onMove);
       return () => removeEventListener('pointermove', onMove);
     });
+    }
 
     // Bandeau : défile en continu, accélère avec le scroll (le groove)
     const track = $('.band__track');
+    if (track) {
     const loop = gsap.to(track, { xPercent: -50, duration: 26, ease: 'none', repeat: -1 });
     let boost = gsap.to({}, {});
     ScrollTrigger.create({
@@ -108,6 +112,7 @@ const CONFIG = {
         boost = gsap.to(loop, { timeScale: 1, duration: 1.2, ease: 'power2.out' });
       },
     });
+    }
 
     // Titres de section : les mots montent depuis un masque
     $$('.title-split').forEach(el => {
@@ -121,11 +126,12 @@ const CONFIG = {
     });
 
     // Petits textes
-    ScrollTrigger.batch('main .reveal-up:not(.hero .reveal-up)', {
+    ScrollTrigger.batch('main .reveal-up:not(.hero .reveal-up):not(.page-hero .reveal-up)', {
       start: 'top 90%', once: true,
       onEnter: els => gsap.fromTo(els, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 1, stagger: 0.1, ease: 'expo.out' }),
     });
 
+    if (isHome) {
     // Compte à rebours : les chiffres défilent jusqu'à la bonne valeur
     ScrollTrigger.create({ trigger: '.count', start: 'top 80%', once: true, onEnter: () => countdown(true) });
 
@@ -160,6 +166,9 @@ const CONFIG = {
       .from('.rsvp__card .env__seal', { scale: 2.4, rotation: -60, opacity: 0, duration: 0.5, ease: 'power4.in' }, '-=0.5')
       .from('.rsvp__card .btn, .rsvp__note', { y: 20, opacity: 0, duration: 0.9, stagger: 0.1, ease: 'expo.out' }, '-=0.2')
       .add(() => gsap.to('.rsvp__card .env__flap', { rotationX: 12, duration: 1.4, ease: 'sine.inOut', yoyo: true, repeat: -1, repeatDelay: 1.6 }));
+    }
+
+    if ($('.lieux')) lieuxMotion();
 
     // Pied de page
     const foot = SplitText.create('.foot__names', { type: 'words,chars' });
@@ -169,8 +178,37 @@ const CONFIG = {
 
     document.fonts && document.fonts.ready.then(() => ScrollTrigger.refresh());
     addEventListener('load', () => ScrollTrigger.refresh());
-  } else {
+  } else if (isHome) {
     countdown(false);
+  }
+
+  /* ═════════ Page « Les lieux » ═════════ */
+  function lieuxMotion() {
+    // En-tête : le texte et le petit itinéraire apparaissent
+    gsap.timeline({ defaults: { ease: 'expo.out' } })
+      .fromTo('.page-hero .reveal-up', { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1, stagger: 0.12 }, 0.2)
+      .from('.page-hero__amar', { y: -70, opacity: 0, duration: 1.8, ease: 'power3.out' }, 0)
+      .from('.trip__dash', { scaleX: 0, duration: 1.2, ease: 'power3.inOut' }, 0.6);
+
+    // Le fil doré se trace au fil du scroll, de l'église au château
+    gsap.fromTo('.route__fill', { scaleY: 0 }, { scaleY: 1, ease: 'none',
+      scrollTrigger: { trigger: '.lieux', start: 'top 60%', end: 'bottom 70%', scrub: 0.6 } });
+
+    $$('.stop').forEach(stop => {
+      const tl = gsap.timeline({ scrollTrigger: { trigger: stop, start: 'top 75%', once: true } });
+      tl.from($('.stop__num', stop), { scale: 2.4, rotation: -70, opacity: 0, duration: 0.55, ease: 'power4.in' })
+        .fromTo($$('.stop__body > *', stop), { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 1, stagger: 0.08, ease: 'expo.out' }, '-=0.1')
+        .from($('.map', stop), { clipPath: 'inset(0 0 100% 0)', duration: 1.4, ease: 'expo.inOut' }, '<0.1')
+        .from($('.map__tag', stop), { y: -16, opacity: 0, duration: 0.8, ease: 'back.out(2)' }, '-=0.3');
+      // la photo est posée sur le plan, comme un tirage
+      const photo = $('.photo', stop);
+      if (photo) tl.fromTo(photo, { y: -60, rotation: stop.classList.contains('stop--alt') ? 14 : -14, opacity: 0 },
+        { y: 0, rotation: 0, opacity: 1, duration: 1.1, ease: 'expo.out' }, '-=0.6');
+      gsap.to($('.map', stop), { yPercent: -6, ease: 'none', scrollTrigger: { trigger: stop, scrub: 1 } });
+    });
+
+    gsap.from('.between > *', { y: 20, opacity: 0, duration: 1, stagger: 0.1, ease: 'expo.out',
+      scrollTrigger: { trigger: '.between', start: 'top 85%', once: true } });
   }
 
   /* ═════════ Compte à rebours ═════════ */
@@ -233,19 +271,27 @@ const CONFIG = {
 
   /* ═════════ Bouton « Répondre » collant (mobile) ═════════ */
   const cta = $('.sticky-cta');
-  const heroEl = $('.hero'), rsvpEl = $('#rsvp');
+  const heroEl = $('.hero') || $('.page-hero'), rsvpEl = $('#rsvp');
   const io = new IntersectionObserver(() => {
     const heroGone = heroEl.getBoundingClientRect().bottom < 0;
-    const r = rsvpEl.getBoundingClientRect();
+    const r = rsvpEl ? rsvpEl.getBoundingClientRect() : { top: 1e9, bottom: -1 };
     const rsvpOn = r.top < innerHeight && r.bottom > 0;
     cta.classList.toggle('is-on', heroGone && !rsvpOn);
   }, { threshold: [0, 0.01] });
-  io.observe(heroEl); io.observe(rsvpEl);
+  io.observe(heroEl); rsvpEl && io.observe(rsvpEl);
   addEventListener('scroll', () => {
     const heroGone = heroEl.getBoundingClientRect().bottom < 0;
-    const r = rsvpEl.getBoundingClientRect();
+    const r = rsvpEl ? rsvpEl.getBoundingClientRect() : { top: 1e9, bottom: -1 };
     cta.classList.toggle('is-on', heroGone && !(r.top < innerHeight && r.bottom > 0));
   }, { passive: true });
+
+  /* ═════════ Copier une adresse ═════════ */
+  $$('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    const label = b.textContent;
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Adresse copiée'; }
+    catch { b.textContent = 'Copie impossible'; }
+    setTimeout(() => (b.textContent = label), 2000);
+  }));
 
   /* ═════════ FAQ : ouverture animée ═════════ */
   $$('.faq details').forEach(d => {
