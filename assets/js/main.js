@@ -54,19 +54,41 @@ const CONFIG = {
     heroTimeline();
   }
 
-  if (isHome && motionOK && !seenIntro) {
-    document.body.style.overflow = 'hidden';
+  if (isHome && intro && !seenIntro) {
+    // L'invitation reste fermée jusqu'à ce que l'invité brise le sceau (clic, toucher, Entrée ou Espace)
     const seal = $('.intro__seal');
-    gsap.timeline()
-      .from(seal, { scale: 0, rotation: -120, duration: 1, ease: 'back.out(1.6)' })
-      .from('.intro__hint', { y: 14, opacity: 0, duration: 0.8, ease: 'expo.out' }, '-=0.5')
-      .to(seal, { backgroundPosition: '100% 0', duration: 1, ease: 'sine.inOut' }, '-=0.6')
-      .to(seal, { scale: 0.9, duration: 0.15, ease: 'power2.in' })
-      .to(seal, { scale: 14, opacity: 0, duration: 0.9, ease: 'expo.in' })
-      .to('.intro__hint', { opacity: 0, duration: 0.3 }, '<')
-      .to(intro, { clipPath: 'inset(0 0 100% 0)', duration: 1, ease: 'expo.inOut' }, '-=0.45')
-      .add(() => { document.body.style.overflow = ''; startHero(); }, '-=0.55')
-      .add(() => { intro.remove(); try { sessionStorage.setItem('sd-intro', 1); } catch {} });
+    const others = $$('body > *').filter(el => el !== intro && el.tagName !== 'SCRIPT');
+    document.body.style.overflow = 'hidden';
+    others.forEach(el => (el.inert = true));
+    seal.focus({ preventScroll: true });
+    if (motionOK) {
+      gsap.timeline()
+        .from(seal, { scale: 0.9, rotation: -60, opacity: 0, duration: 0.8, ease: 'back.out(1.6)' })
+        .from('.intro__hint', { y: 14, opacity: 0, duration: 0.6, ease: 'expo.out' }, '-=0.4')
+        .to(seal, { backgroundPosition: '100% 0', duration: 1, ease: 'sine.inOut' }, '-=0.5')
+        .from('.intro__cta', { y: 8, opacity: 0, duration: 0.5, ease: 'expo.out' }, '-=0.6');
+    }
+    let opened = false;
+    const open = () => {
+      if (opened) return;
+      opened = true;
+      const finish = () => {
+        others.forEach(el => (el.inert = false));
+        document.body.style.overflow = '';
+        intro.remove();
+        try { sessionStorage.setItem('sd-intro', 1); } catch {}
+      };
+      if (!motionOK) { finish(); return; }
+      gsap.killTweensOf([seal, '.intro__hint', '.intro__cta']);
+      gsap.timeline()
+        .to(seal, { scale: 0.92, duration: 0.12, ease: 'power2.out' })
+        .to(['.intro__hint', '.intro__cta'], { opacity: 0, duration: 0.25 }, '<')
+        .to(seal, { scale: 14, opacity: 0, duration: 0.8, ease: 'expo.in' })
+        .to(intro, { clipPath: 'inset(0 0 100% 0)', duration: 0.9, ease: 'expo.inOut' }, '-=0.4')
+        .add(() => { document.body.style.overflow = ''; startHero(); }, '-=0.5')
+        .add(finish);
+    };
+    intro.addEventListener('click', open);   // le sceau est un bouton : Entrée et Espace passent aussi par ici
   } else {
     intro && intro.remove();
     if (isHome) startHero();
@@ -82,8 +104,7 @@ const CONFIG = {
       .to('.obj--pochette', { yPercent: -18, ease: 'none' }, 0)
       .to('.obj--ticket', { yPercent: -40, rotation: -4, ease: 'none' }, 0)
       .to('.obj--seal', { yPercent: -120, rotation: 50, ease: 'none' }, 0)
-      .to('.hero__amar', { y: 90, ease: 'none' }, 0)
-      .to('.hero__txt', { y: 60, opacity: 0.2, ease: 'none' }, 0);
+      .to('.hero__amar', { y: 90, ease: 'none' }, 0);
 
     // Inclinaison 3D qui suit la souris (ordinateur uniquement)
     mm.add('(hover: hover) and (pointer: fine)', () => {
@@ -168,6 +189,58 @@ const CONFIG = {
       .add(() => gsap.to('.rsvp__card .env__flap', { rotationX: 12, duration: 1.4, ease: 'sine.inOut', yoyo: true, repeat: -1, repeatDelay: 1.6 }));
     }
 
+    // ─── Profondeur au scroll (parallaxe) ───
+    // Trois plans : le décor lointain descend (il semble plus loin), le contenu reste,
+    // les objets proches remontent plus vite. transform uniquement, piloté par le scroll : rien ne tourne seul.
+    const depth = (targets, from, to, trigger, scrub = 0.6) => $$(targets).length && gsap.fromTo(targets, { yPercent: from }, { yPercent: to, ease: 'none',
+      scrollTrigger: { trigger: trigger || targets, start: 'top bottom', end: 'bottom top', scrub } });
+    if (isHome) {
+      depth('.depth--amar', -12, 18, '.infos');          // lointain
+      depth('.depth--mots', -8, 14, '.faq');             // lointain
+      depth('.rsvp__card .env', 14, -14, '.rsvp');       // proche
+    }
+
+    // ─── Profondeur de champ ───
+    // Chaque bloc monte du fond, flou et un peu plus petit, devient net au centre de l'écran,
+    // puis s'enfonce (recul, léger flou) en sortant par le haut. Piloté par le scroll, transform + opacity + filter.
+    // Flou plafonné (Emil Kowalski : blur < 20 px) et supprimé sur téléphone, où il coûte trop cher.
+    mm.add({ wide: '(min-width: 760px) and (hover: hover)', small: '(max-width: 759px), (hover: none)' }, ctx => {
+      const blur = ctx.conditions.wide ? 6 : 0;
+      root.style.setProperty('--dof-max', blur + 'px');
+      const f = px => (blur ? `blur(${px}px)` : 'blur(0px)');
+      const dof = (sel, { enter = true, exit = true, rise = 60, sink = 30 } = {}) => $$(sel).forEach(el => {
+        const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
+        if (enter) tl.fromTo(el, { y: rise, scale: 0.94, opacity: 0.35, filter: f(blur) },
+                                 { y: 0, scale: 1, opacity: 1, filter: f(0), duration: 0.32, ease: 'power2.out' });
+        tl.to({}, { duration: enter ? 0.38 : 0.7 });                        // net : au point
+        if (exit) tl.to(el, { y: -sink, scale: 0.97, opacity: 0.55, filter: f(blur * 0.6), duration: 0.3, ease: 'none' });
+      });
+      // Accueil : « Sarah & Donovan » reste parfaitement net tant qu'on est en haut de page,
+      // puis s'enfonce seulement une fois le premier tiers de l'écran défilé (scrub court, sans traîne).
+      if ($('.hero__txt')) {
+        gsap.set('.hero__txt', { filter: f(0) });
+        gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.2 } })
+          .to({}, { duration: 0.3 })
+          .to('.hero__txt', { y: 50, scale: 0.96, opacity: 0.3, filter: f(blur * 0.7), duration: 0.7, ease: 'none' });
+      }
+      dof('.count__grid', { rise: 50 });
+      dof('.billet', { rise: 80, sink: 40 });
+      dof('.sec-head');
+      dof('.cards', { rise: 70 });
+      dof('.faq__list');
+      dof('.rsvp__intro', { rise: 50 });
+      dof('.rsvp__card', { rise: 90, sink: 40 });
+      dof('.foot__names', { exit: false, rise: 40 });
+      // Les lieux
+      dof('.stop__body', { rise: 50 });
+      dof('.stop__media', { rise: 90, sink: 40 });
+      dof('.between', { rise: 40 });
+      dof('.lieux-cta', { exit: false });
+      if ($('.page-hero')) gsap.to('.page-hero', { y: 40, scale: 0.97, opacity: 0.3, filter: f(blur * 0.7), ease: 'none',
+        scrollTrigger: { trigger: '.page-hero', start: 'top top', end: 'bottom top', scrub: 0.6 } });
+      return () => root.style.removeProperty('--dof-max');
+    });
+
     if ($('.lieux')) lieuxMotion();
 
     // Pied de page
@@ -190,6 +263,9 @@ const CONFIG = {
       .from('.page-hero__amar', { y: -70, opacity: 0, duration: 1.8, ease: 'power3.out' }, 0)
       .from('.trip__dash', { scaleX: 0, duration: 1.2, ease: 'power3.inOut' }, 0.6);
 
+    // L'amarante de l'en-tête recule quand on descend (plan lointain)
+    gsap.to('.page-hero__amar', { yPercent: 25, ease: 'none', scrollTrigger: { trigger: '.page-hero', start: 'top top', end: 'bottom top', scrub: 0.6 } });
+
     // Le fil doré se trace au fil du scroll, de l'église au château
     gsap.fromTo('.route__fill', { scaleY: 0 }, { scaleY: 1, ease: 'none',
       scrollTrigger: { trigger: '.lieux', start: 'top 60%', end: 'bottom 70%', scrub: 0.6 } });
@@ -205,6 +281,8 @@ const CONFIG = {
       if (photo) tl.fromTo(photo, { y: -60, rotation: stop.classList.contains('stop--alt') ? 14 : -14, opacity: 0 },
         { y: 0, rotation: 0, opacity: 1, duration: 1.1, ease: 'expo.out' }, '-=0.6');
       gsap.to($('.map', stop), { yPercent: -6, ease: 'none', scrollTrigger: { trigger: stop, scrub: 1 } });
+      if (photo) gsap.fromTo(photo, { yPercent: 18 }, { yPercent: -18, ease: 'none', scrollTrigger: { trigger: stop, start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
+      gsap.fromTo($('.stop__num', stop), { yPercent: -30 }, { yPercent: 30, ease: 'none', scrollTrigger: { trigger: stop, start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
     });
 
     gsap.from('.between > *', { y: 20, opacity: 0, duration: 1, stagger: 0.1, ease: 'expo.out',

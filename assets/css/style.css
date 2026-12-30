@@ -50,6 +50,12 @@ a{color:inherit}
   background:var(--gold-grad);background-size:220% 100%;box-shadow:0 20px 50px #0008,inset 0 0 0 6px #ffffff22,inset 0 0 0 7px #8f553066}
 .intro__seal span{font:italic 600 40px/1 var(--serif)} .intro__seal small{font:600 9px var(--sans);letter-spacing:.3em;margin-top:6px}
 .intro__hint{color:var(--gold)}
+.intro__seal{border:0;padding:0;cursor:pointer;font:inherit;transition:transform 200ms var(--ease)}
+.intro__seal:focus-visible{outline:2px solid var(--gold);outline-offset:8px}
+.intro__seal:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.intro__seal:hover{transform:scale(1.04)}}
+.intro__cta{margin-top:-6px;font:italic 400 clamp(16px,2vw,19px)/1.4 var(--serif);color:#fff8ebcc;text-align:center;padding:0 24px}
+.intro{cursor:pointer}
 
 /* ───────── Top bar ───────── */
 .top{position:fixed;inset:0 0 auto;z-index:40;height:calc(var(--top-h) + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)!important;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 var(--pad);
@@ -343,3 +349,29 @@ body.menu-open .top{color:var(--cream);background:transparent;box-shadow:none;ba
   .photo{position:absolute;z-index:3;width:52%;margin:0;left:-14%;bottom:-70px;rotate:-5deg}
   .stop--alt .photo{left:auto;right:-14%;rotate:4deg}
 }
+
+/* ═════════ Profondeur : passe-partout et vignette autour de l'écran ═════════
+   Un cadre fixe, statique (aucune animation, donc aucun coût au scroll) :
+   passe-partout crème, filet doré, ombre portée du cadre sur la page, puis vignette douce. */
+:root{--mat:0px}
+.vignette{position:fixed;inset:0;z-index:45;pointer-events:none;
+  box-shadow:
+    inset 0 0 0 var(--mat) var(--cream-2),
+    inset 0 0 0 calc(var(--mat) + 1px) #d9b47a99,
+    inset 0 0 22px calc(var(--mat) + 1px) #2e1a0e33,
+    inset 0 0 14vmin #2e1a0e26}
+@media (min-width:760px){:root{--mat:10px}}
+@media (min-width:1280px){:root{--mat:14px}}
+body.menu-open .vignette{box-shadow:inset 0 0 14vmin #00000040}
+
+/* Couches de décor lointaines : elles défilent plus lentement que le contenu */
+.infos,.faq{position:relative;overflow:hidden}
+.infos>*:not(.depth),.faq>*:not(.depth){position:relative;z-index:1}
+.depth{position:absolute;z-index:0;pointer-events:none;will-change:transform}
+.depth--amar{width:clamp(160px,22vw,300px);left:-40px;top:-20px;opacity:.22;filter:blur(.5px)}
+.depth--mots{width:clamp(180px,24vw,340px);right:-60px;top:40px;opacity:.07;rotate:8deg}
+@media (max-width:759px){.depth--mots{display:none}}
+
+/* Profondeur de champ : les blocs concernés ont leur propre calque (flou et transform sur le GPU) */
+:root{--dof-max:0px}
+.js.motion :is(.count__grid,.billet,.sec-head,.cards,.faq__list,.rsvp__intro,.rsvp__card,.foot__names,.stop__body,.stop__media,.between,.lieux-cta,.hero__txt,.page-hero){will-change:transform,filter,opacity;transform-origin:50% 60%}

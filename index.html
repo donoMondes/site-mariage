@@ -14,16 +14,18 @@
   <link rel="preload" href="assets/fonts/playfair-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23C9935A'/%3E%3Ctext x='32' y='42' font-family='Georgia' font-style='italic' font-size='28' text-anchor='middle' fill='%232A0908'%3ES%26amp;D%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261230c">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261230j">
   <script>(function(d){d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');})(document.documentElement);</script>
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
+<div class="vignette" aria-hidden="true"></div>
 
 <!-- Intro : le sceau qu'on brise pour ouvrir l'invitation -->
-<div class="intro" aria-hidden="true">
-  <div class="intro__seal"><span>S&amp;D</span><small>17·04·27</small></div>
-  <p class="intro__hint caps">Vous êtes invités</p>
+<div class="intro" role="dialog" aria-modal="true" aria-labelledby="intro-hint">
+  <button class="intro__seal" type="button" aria-describedby="intro-cta"><span>S&amp;D</span><small>17·04·27</small><b class="sr-only">Ouvrir l’invitation</b></button>
+  <p class="intro__hint caps" id="intro-hint">Vous êtes invités</p>
+  <p class="intro__cta" id="intro-cta">Appuyez sur le sceau pour ouvrir l’invitation</p>
 </div>
 
 <header class="top">
@@ -117,6 +119,7 @@
 
   <!-- ─────────── INFOS ─────────── -->
   <section class="infos" id="infos" aria-labelledby="infos-title">
+    <img class="depth depth--amar" src="assets/img/amarante.webp" alt="" width="520" height="747" loading="lazy" aria-hidden="true">
     <div class="sec-head">
       <p class="caps reveal-up">Infos pratiques</p>
       <h2 id="infos-title" class="title-split">Tout pour venir danser</h2>
@@ -136,6 +139,7 @@
 
   <!-- ─────────── FAQ ─────────── -->
   <section class="faq" id="faq" aria-labelledby="faq-title">
+    <img class="depth depth--mots" src="assets/img/ticket-mots.webp" alt="" width="480" height="720" loading="lazy" aria-hidden="true">
     <div class="sec-head">
       <p class="caps reveal-up">Questions</p>
       <h2 id="faq-title" class="title-split">Entre nous</h2>
@@ -196,6 +200,6 @@
 <script src="assets/js/gsap.min.js" defer></script>
 <script src="assets/js/ScrollTrigger.min.js" defer></script>
 <script src="assets/js/SplitText.min.js" defer></script>
-<script src="assets/js/main.js?v=20261230c" defer></script>
+<script src="assets/js/main.js?v=20261230j" defer></script>
 </body>
 </html>

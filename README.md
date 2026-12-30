@@ -34,9 +34,16 @@ Site du mariage. C'est un site statique (HTML, CSS, JS) prêt pour GitHub Pages,
 
 Envoie **tout le dossier** sur GitHub, pas seulement les pages HTML. Pense aussi à changer le numéro `?v=…` à la fin de `style.css` et `main.js` dans `index.html` et `lieu.html` (par exemple la date du jour) : les navigateurs rechargent alors forcément les nouveaux fichiers.
 
+## Profondeur et parallaxe
+
+- **Le cadre :** un passe-partout crème avec un filet doré entoure l'écran (sur ordinateur), avec une ombre douce vers l'intérieur et une vignette sur les bords. On a l'impression de regarder dans une boîte. Il est fixe et sans animation, donc gratuit pour la fluidité.
+- **La parallaxe :** au défilement, trois plans bougent à des vitesses différentes. Le décor lointain (amarante, mosaïque de mots) descend, le contenu reste en place, et les objets proches (pochette, sceau, enveloppe, photos des lieux) remontent plus vite. Seul `transform` est animé, et uniquement piloté par le défilement.
+- **Profondeur de champ :** chaque bloc (programme, titres, cartes, FAQ, réponse, lieux) monte du fond flou et un peu plus petit, devient net au centre de l'écran, puis s'enfonce en sortant par le haut. Le flou va jusqu'à 6 px sur ordinateur ; sur téléphone il n'y a pas de flou, pour rester fluide.
+- **Moins d'animations :** si l'appareil le demande, il n'y a ni parallaxe ni profondeur de champ, mais le cadre reste.
+
 ## Notes
 
 - Animations : GSAP 3 (ScrollTrigger, SplitText), en local dans `assets/js/`.
 - Si le téléphone ou l'ordinateur demande de réduire les animations, le site s'affiche directement, sans mouvement.
-- L'intro du sceau ne se joue qu'une fois par visite.
+- L'intro du sceau attend que l'invité appuie sur le sceau (clic, toucher, Entrée ou Espace) avant d'ouvrir la page d'accueil. Elle ne s'affiche qu'une fois par visite.
 - `<meta name="robots" content="noindex">` empêche Google d'indexer le site.
