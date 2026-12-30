@@ -1,6 +1,7 @@
 /* Musique du site.
    Elle démarre au geste de l'invité (ouverture des volets), tourne en boucle et reprend au même endroit d'une page à l'autre.
-   Web Audio : boucle sans coupure, fondus qui marchent aussi sur iPhone. Un téléphone en mode silencieux reste silencieux. */
+   Web Audio : boucle sans coupure, fondus qui marchent aussi sur iPhone.
+   iPhone en mode silencieux : la musique joue quand même (voir « canal »), puisque l'invité l'a lancée et peut la couper. */
 (() => {
   const FICHIER = 'assets/audio/musique.mp3';
   const VOLUME = 0.7;                       // 0 à 1
@@ -24,12 +25,33 @@
   const fondu = (v, s) => { const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(v, t + s); };
   const position = () => (piste ? (base + ctx.currentTime - depart) % piste.buffer.duration : base);
 
+  /* ── iPhone et iPad : Safari range Web Audio avec la sonnerie, donc le bouton silencieux le coupe.
+        On demande le canal « lecture », celui de la musique et des vidéos, et on le rend dès que la musique se tait. ── */
+  const session = navigator.audioSession;
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let silence;                                           // iOS plus ancien : un <audio> muet en boucle a le même effet
+  function canal(lecture) {
+    if (session) { try { session.type = lecture ? 'playback' : 'auto'; } catch {} return; }
+    if (!ios) return;
+    if (!silence && lecture) {
+      const n = 4000, o = new DataView(new ArrayBuffer(44 + n)), mot = (i, t) => [...t].forEach((c, k) => o.setUint8(i + k, c.charCodeAt(0)));
+      mot(0, 'RIFF'); o.setUint32(4, 36 + n, true); mot(8, 'WAVEfmt '); o.setUint32(16, 16, true); o.setUint16(20, 1, true); o.setUint16(22, 1, true);
+      o.setUint32(24, 8000, true); o.setUint32(28, 8000, true); o.setUint16(32, 1, true); o.setUint16(34, 8, true); mot(36, 'data'); o.setUint32(40, n, true);
+      for (let i = 0; i < n; i++) o.setUint8(44 + i, 128);
+      silence = new Audio(URL.createObjectURL(new Blob([o], { type: 'audio/wav' }))); silence.loop = true;
+    }
+    if (silence) lecture ? silence.play().catch(() => {}) : silence.pause();
+  }
+  const reveiller = () => { canal(true); if (ctx.state !== 'running') ctx.resume().catch(() => {}); };   // « suspended », ou « interrupted » après un appel
+  const endormir = () => { ctx.suspend(); canal(false); };
+
   let pret = null;
   async function jouer() {
     voulu = true;
     noter(sessionStorage, 'sd-son', '1');
+    canal(true);                                         // avant de créer le son, et dans le geste
     if (!ctx) { ctx = new Ctx(); gain = ctx.createGain(); gain.gain.value = 0; gain.connect(ctx.destination); ctx.onstatechange = afficher; }
-    if (ctx.state !== 'running') ctx.resume().catch(() => {});     // à faire dans le geste, avant toute attente
+    reveiller();                                         // à faire dans le geste, avant toute attente
     try {
       pret ||= telecharger().then(d => ctx.decodeAudioData(d));
       const son = await pret;
@@ -55,7 +77,7 @@
     const surVolets = !!b.closest('.gate');
     if (surVolets) muet = !muet;                         // choix fait avant d'ouvrir
     else if (silencieux()) { muet = false; jouer(); }
-    else { muet = true; fondu(0, 0.25); setTimeout(() => muet && ctx.suspend(), 300); }
+    else { muet = true; fondu(0, 0.25); setTimeout(() => muet && endormir(), 300); }
     noter(localStorage, 'sd-muet', muet ? '1' : '0');
     if (!muet) prechauffer();
     afficher();
@@ -63,21 +85,21 @@
 
   /* ── Départ avec les volets, ou reprise sur la page suivante ── */
   addEventListener('sd:ouverture', () => { noter(sessionStorage, 'sd-son', '1'); if (!muet) jouer(); afficher(); });
-  if (lire(sessionStorage, 'sd-son') === '1' && !muet) {
-    jouer();
-    // Certains navigateurs (Safari) attendent un geste sur chaque page : le premier toucher relance la musique
-    const relancer = e => { if (e.target.closest && e.target.closest('.son')) return; if (!muet && ctx && ctx.state !== 'running' && !document.hidden) ctx.resume(); if (ctx && ctx.state === 'running') fin(); };
-    const types = ['pointerup', 'touchend', 'click', 'keydown'], fin = () => types.forEach(t => removeEventListener(t, relancer, true));
-    types.forEach(t => addEventListener(t, relancer, true));
-  }
+  if (lire(sessionStorage, 'sd-son') === '1' && !muet) jouer();
+  // Safari attend un geste sur chaque page, et coupe le son après un appel ou une alarme : le toucher suivant relance la musique
+  const relancer = e => {
+    if (e.target.closest && e.target.closest('.son')) return;
+    if (ctx && voulu && !muet && ctx.state !== 'running' && !document.hidden) reveiller();
+  };
+  ['pointerup', 'touchend', 'click', 'keydown'].forEach(t => addEventListener(t, relancer, { capture: true, passive: true }));
 
   /* ── On se tait quand l'invité quitte l'onglet ou la page ── */
   const memoriser = () => { if (piste) noter(sessionStorage, 'sd-son-t', position().toFixed(2)); };
   document.addEventListener('visibilitychange', () => {
     if (!ctx || !voulu) return;
-    if (document.hidden) { memoriser(); ctx.suspend(); } else if (!muet) ctx.resume().catch(() => {});
+    if (document.hidden) { memoriser(); endormir(); } else if (!muet) reveiller();
   });
   addEventListener('pagehide', memoriser);
-  addEventListener('pageshow', e => { if (e.persisted && ctx && voulu && !muet) ctx.resume().catch(() => {}); });
+  addEventListener('pageshow', e => { if (e.persisted && ctx && voulu && !muet) reveiller(); });
   afficher();
 })();

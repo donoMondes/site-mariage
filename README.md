@@ -59,6 +59,7 @@ Envoie **tout le dossier** sur GitHub, pas seulement les pages HTML. Pense aussi
 - Volume : `VOLUME` dans `musique.js`, de 0 à 1.
 - Elle démarre quand l'invité ouvre les volets, continue sur la page des lieux, se tait quand on quitte l'onglet, et le choix « coupé » est retenu pour les visites suivantes.
 - Les navigateurs interdisent le son avant un geste : après un rechargement de page, elle peut attendre le premier toucher.
+- Sur iPhone, elle joue même si le bouton silencieux est activé, comme une vidéo. Pour respecter le mode silencieux, remplace `'playback'` par `'auto'` dans `musique.js`.
 - Le vinyle de l'accueil (`vinyle.webp`, et ses reflets fixes dans `vinyle-reflet.webp`) tourne à 33 tours ⅓ quand la musique joue et s'arrête quand on la coupe. Pour le ralentir, augmente `duration` dans la partie « Le vinyle » de `main.js`.
 
 ## Le papier ivoire
