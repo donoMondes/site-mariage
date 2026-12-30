@@ -18,10 +18,7 @@ const CONFIG = {
 
   if (window.gsap) gsap.registerPlugin(ScrollTrigger, SplitText);
 
-  /* ═════════ Intro + hero ═════════ */
-  const intro = $('.intro');
-  const seenIntro = (() => { try { return sessionStorage.getItem('sd-intro'); } catch { return 1; } })();
-
+  /* ═════════ Accueil ═════════ */
   function heroTimeline() {
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
     const splits = $$('.hero .split').map(el => new SplitText(el, { type: 'chars' }));
@@ -33,19 +30,14 @@ const CONFIG = {
       .from('.hero__date .reveal-up, .hero__txt .btn', { y: 20, opacity: 0, duration: 1, stagger: 0.12 }, '<')
       // L'invitation se pose sur la table…
       .from('.obj--pochette', { y: 220, rotation: 16, opacity: 0, duration: 1.6, ease: 'power4.out' }, 0.35)
+      .from('.obj--vinyle', { x: 150, opacity: 0, duration: 1.5, ease: 'power3.out' }, 0.95)     // le disque sort de derrière la pochette
       .from('.obj--ticket', { x: -180, y: 90, rotation: -22, opacity: 0, duration: 1.5, ease: 'power4.out' }, 0.6)
       .from('.hero__amar', { y: -80, opacity: 0, duration: 1.8, ease: 'power3.out' }, 0.2)
       // …puis le sceau tombe dessus
       .from('.obj--seal', { scale: 2.6, rotation: -70, opacity: 0, duration: 0.55, ease: 'power4.in' }, 1.35)
       .to('.obj--pochette, .obj--ticket', { y: '+=4', duration: 0.08, yoyo: true, repeat: 1, ease: 'power1.inOut' }, '>-0.02')
       .from('.hero__scroll', { opacity: 0, duration: 1 }, '>');
-    tl.add(() => sealShimmer(), '>-0.6');
     return tl;
-  }
-
-  function sealShimmer() {
-    gsap.fromTo('.obj--seal', { backgroundPosition: '0% 0' },
-      { backgroundPosition: '100% 0', duration: 2.4, ease: 'sine.inOut', repeat: -1, yoyo: true, repeatDelay: 1.2 });
   }
 
   function startHero() {
@@ -54,44 +46,9 @@ const CONFIG = {
     heroTimeline();
   }
 
-  if (isHome && intro && !seenIntro) {
-    // L'invitation reste fermée jusqu'à ce que l'invité brise le sceau (clic, toucher, Entrée ou Espace)
-    const seal = $('.intro__seal');
-    const others = $$('body > *').filter(el => el !== intro && el.tagName !== 'SCRIPT');
-    document.body.style.overflow = 'hidden';
-    others.forEach(el => (el.inert = true));
-    seal.focus({ preventScroll: true });
-    if (motionOK) {
-      gsap.timeline()
-        .from(seal, { scale: 0.9, rotation: -60, opacity: 0, duration: 0.8, ease: 'back.out(1.6)' })
-        .from('.intro__hint', { y: 14, opacity: 0, duration: 0.6, ease: 'expo.out' }, '-=0.4')
-        .to(seal, { backgroundPosition: '100% 0', duration: 1, ease: 'sine.inOut' }, '-=0.5')
-        .from('.intro__cta', { y: 8, opacity: 0, duration: 0.5, ease: 'expo.out' }, '-=0.6');
-    }
-    let opened = false;
-    const open = () => {
-      if (opened) return;
-      opened = true;
-      const finish = () => {
-        others.forEach(el => (el.inert = false));
-        document.body.style.overflow = '';
-        intro.remove();
-        try { sessionStorage.setItem('sd-intro', 1); } catch {}
-      };
-      if (!motionOK) { finish(); return; }
-      gsap.killTweensOf([seal, '.intro__hint', '.intro__cta']);
-      gsap.timeline()
-        .to(seal, { scale: 0.92, duration: 0.12, ease: 'power2.out' })
-        .to(['.intro__hint', '.intro__cta'], { opacity: 0, duration: 0.25 }, '<')
-        .to(seal, { scale: 14, opacity: 0, duration: 0.8, ease: 'expo.in' })
-        .to(intro, { clipPath: 'inset(0 0 100% 0)', duration: 0.9, ease: 'expo.inOut' }, '-=0.4')
-        .add(() => { document.body.style.overflow = ''; startHero(); }, '-=0.5')
-        .add(finish);
-    };
-    intro.addEventListener('click', open);   // le sceau est un bouton : Entrée et Espace passent aussi par ici
-  } else {
-    intro && intro.remove();
-    if (isHome) startHero();
+  // Première visite : les volets (ouverture.js) dévoilent l'accueil. Ensuite, l'accueil s'anime seul.
+  if (isHome) {
+    if (root.classList.contains('ouvert') || !$('.gate')) { $('.gate')?.remove(); startHero(); }
   }
 
   /* ═════════ Scroll motion ═════════ */
@@ -102,9 +59,27 @@ const CONFIG = {
     // Parallaxe du hero : chaque objet à sa propre profondeur
     gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1 } })
       .to('.obj--pochette', { yPercent: -18, ease: 'none' }, 0)
+      .to('.obj--vinyle', { yPercent: -8, ease: 'none' }, 0)
       .to('.obj--ticket', { yPercent: -40, rotation: -4, ease: 'none' }, 0)
-      .to('.obj--seal', { yPercent: -120, rotation: 50, ease: 'none' }, 0)
+      .to('.obj--seal', { yPercent: -90, rotation: 14, ease: 'none' }, 0)
       .to('.hero__amar', { y: 90, ease: 'none' }, 0);
+
+    // Le vinyle tourne à 33 tours ⅓ quand la musique joue ; il prend son élan et s'arrête en douceur, comme une vraie platine
+    const disque = $('.vinyle__disque');
+    if (disque) {
+      const tour = gsap.to(disque, { rotation: 360, duration: 60 / (33 + 1 / 3), ease: 'none', repeat: -1, paused: true });
+      let joue = false, visible = true;
+      tour.timeScale(0.001);
+      const regler = () => {
+        const on = joue && visible;
+        gsap.killTweensOf(tour);
+        if (on) { tour.play(); gsap.to(tour, { timeScale: 1, duration: 1.6, ease: 'power2.out' }); }
+        else if (!visible) tour.pause();                  // hors de l'écran : on n'anime rien
+        else gsap.to(tour, { timeScale: 0.001, duration: 1.8, ease: 'power2.out', onComplete: () => tour.pause() });
+      };
+      addEventListener('sd:musique', e => { if (e.detail !== joue) { joue = e.detail; regler(); } });
+      ScrollTrigger.create({ trigger: '.hero__obj', start: 'top bottom', end: 'bottom top', onToggle: s => { visible = s.isActive; regler(); } });
+    }
 
     // Inclinaison 3D qui suit la souris (ordinateur uniquement)
     mm.add('(hover: hover) and (pointer: fine)', () => {
@@ -181,12 +156,10 @@ const CONFIG = {
         { y: 0, opacity: 1, rotationX: 0, duration: 1.2, stagger: 0.12, ease: 'expo.out', clearProps: 'transform' }),
     });
 
-    // L'enveloppe arrive, puis le rabat se soulève légèrement pour inviter au clic
+    // L'enveloppe arrive ; au survol, le rabat se soulève un peu avec son cachet (CSS)
     gsap.timeline({ scrollTrigger: { trigger: '.rsvp__card', start: 'top 80%', once: true } })
       .from('.rsvp__card .env', { y: 120, rotation: -6, opacity: 0, duration: 1.4, ease: 'expo.out' })
-      .from('.rsvp__card .env__seal', { scale: 2.4, rotation: -60, opacity: 0, duration: 0.5, ease: 'power4.in' }, '-=0.5')
-      .from('.rsvp__card .btn, .rsvp__note', { y: 20, opacity: 0, duration: 0.9, stagger: 0.1, ease: 'expo.out' }, '-=0.2')
-      .add(() => gsap.to('.rsvp__card .env__flap', { rotationX: 12, duration: 1.4, ease: 'sine.inOut', yoyo: true, repeat: -1, repeatDelay: 1.6 }));
+      .from('.rsvp__card .btn, .rsvp__note', { y: 20, opacity: 0, duration: 0.9, stagger: 0.1, ease: 'expo.out' }, '-=0.2');
     }
 
     // ─── Profondeur au scroll (parallaxe) ───
@@ -195,9 +168,26 @@ const CONFIG = {
     const depth = (targets, from, to, trigger, scrub = 0.6) => $$(targets).length && gsap.fromTo(targets, { yPercent: from }, { yPercent: to, ease: 'none',
       scrollTrigger: { trigger: trigger || targets, start: 'top bottom', end: 'bottom top', scrub } });
     if (isHome) {
-      depth('.depth--amar', -12, 18, '.infos');          // lointain
       depth('.depth--mots', -8, 14, '.faq');             // lointain
       depth('.rsvp__card .env', 14, -14, '.rsvp');       // proche
+    }
+
+    // ─── L'envol : fleurs et tissus gravés ───
+    // Chacun a sa course (px) et son tour (degrés) ; le sens et la vitesse diffèrent d'une pièce à l'autre.
+    // Le flottement CSS ne tourne que pour les pièces à l'écran.
+    const vols = $$('.vol');
+    if (vols.length) {
+      mm.add({ grand: '(min-width: 760px)', petit: '(max-width: 759px)' }, ctx => {
+        const k = ctx.conditions.grand ? 1 : 0.45;
+        vols.forEach(el => {
+          if (!el.offsetWidth) return;
+          const c = el.dataset.course * k, t = el.dataset.tour * k;
+          gsap.fromTo(el, { y: c, rotation: -t }, { y: -c, rotation: t, ease: 'none',
+            scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: el.classList.contains('vol--pres') ? 0.5 : 1.1 } });
+        });
+      });
+      const vio = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('est-la', e.isIntersecting)), { rootMargin: '80px' });
+      vols.forEach(el => vio.observe(el));
     }
 
     // ─── Profondeur de champ ───
@@ -235,7 +225,6 @@ const CONFIG = {
       dof('.stop__body', { rise: 50 });
       dof('.stop__media', { rise: 90, sink: 40 });
       dof('.between', { rise: 40 });
-      dof('.lieux-cta', { exit: false });
       if ($('.page-hero')) gsap.to('.page-hero', { y: 40, scale: 0.97, opacity: 0.3, filter: f(blur * 0.7), ease: 'none',
         scrollTrigger: { trigger: '.page-hero', start: 'top top', end: 'bottom top', scrub: 0.6 } });
       return () => root.style.removeProperty('--dof-max');
@@ -422,12 +411,16 @@ const CONFIG = {
     openLetter();
   }));
 
+  // Page « Les lieux » : l'enveloppe n'y est pas affichée, on prépare ses images pour qu'elle s'ouvre sans attendre
+  if (motionOK && !$('.rsvp__card')) addEventListener('load', () => setTimeout(() =>
+    ['dos', 'poche', 'ombre-rabat', 'rabat', 'rabat-ouvert', 'carton'].forEach(n => { new Image().src = `assets/img/lettre/${n}.webp?v=2`; }), 1200));
+
   function openLetter() {
     lo.hidden = false;
     document.body.style.overflow = 'hidden';
     cta.classList.remove('is-on');
-    const env = $('.env--big', lo), flap = $('.env__flap', env), seal = $('.env__seal', env), letter = $('.env__letter', env);
-    gsap.set([env, flap, seal, letter, '.lo__msg', '.lo__fallback'], { clearProps: 'all' });
+    const env = $('.env--big', lo), flap = $('.env__flap', env), flap2 = $('.env__flap2', env), ombre = $('.env__ombre', env), letter = $('.env__letter', env);
+    gsap.set([env, flap, flap2, ombre, letter, '.lo__msg', '.lo__fallback'], { clearProps: 'all' });
     gsap.set('.lo__fallback', { opacity: 0 });
     const wipe = document.createElement('div'); wipe.className = 'lo__wipe'; document.body.appendChild(wipe);
     gsap.set(wipe, { clipPath: 'circle(0% at 50% 50%)' });
@@ -436,22 +429,24 @@ const CONFIG = {
       .from(lo, { opacity: 0, duration: 0.5, ease: 'power2.out' })
       .from(env, { y: 200, rotation: 8, scale: 0.8, duration: 1.1 }, 0)
       .from('.lo__msg', { y: 16, opacity: 0, duration: 0.8 }, 0.3)
-      // le sceau saute
-      .to(seal, { y: -40, rotation: 120, scale: 1.25, duration: 0.35, ease: 'power2.out' }, 0.9)
-      .to(seal, { y: 120, rotation: 220, scale: 0.6, opacity: 0, duration: 0.45, ease: 'power2.in' }, '>')
-      // le rabat s'ouvre et passe derrière la lettre
-      .to(flap, { rotationX: 180, duration: 0.8, ease: 'power3.inOut' }, 1.05)
-      .set(flap, { zIndex: 1 }, 1.45)
-      // la lettre glisse hors de la poche de l'enveloppe
-      .to(letter, { yPercent: -78, duration: 0.9, ease: 'power3.out' }, 1.5)
-      .set(letter, { zIndex: 6 }, 2.35)
-      .to(env, { y: 40, duration: 0.9, ease: 'power3.out' }, 1.5)
-      // la lettre vient vers nous et remplit l'écran
-      .to(letter, { scale: 1.25, duration: 0.6, ease: 'power2.inOut' }, 2.35)
-      .to(wipe, { clipPath: 'circle(150% at 50% 45%)', duration: 0.8, ease: 'expo.inOut' }, 2.6)
-      .add(go, 3.35)
+      // la cire se décolle : le rabat monte vers nous avec son cachet, puis bascule en montrant la doublure
+      .set(flap, { filter: 'brightness(1)' }, 0)
+      .to(flap, { rotationX: 7, duration: 0.22, ease: 'power2.out' }, 0.95)
+      .to(flap, { rotationX: 90, filter: 'brightness(.8)', duration: 0.4, ease: 'power2.in' }, 1.17)
+      .to(ombre, { opacity: 0, duration: 0.45, ease: 'power1.in' }, 1.0)
+      .to(env, { yPercent: 26, duration: 1.2, ease: 'power3.inOut' }, 1.0)
+      .to('.lo__msg', { y: () => env.offsetHeight * 0.26, duration: 1.2, ease: 'power3.inOut' }, 1.0)
+      .set(flap, { visibility: 'hidden' }, 1.57)
+      .set(flap2, { visibility: 'visible' }, 1.57)
+      .fromTo(flap2, { rotationX: -90, filter: 'brightness(.72)' }, { rotationX: 0, filter: 'brightness(1)', duration: 0.5, ease: 'power2.out', immediateRender: false }, 1.57)
+      // le carton glisse hors de la poche, puis passe devant l'enveloppe
+      .to(letter, { yPercent: -96, duration: 0.85, ease: 'power3.inOut' }, 1.8)
+      .set(letter, { zIndex: 6 }, 2.65)
+      .to(letter, { yPercent: -34, scale: 1.16, duration: 0.7, ease: 'power3.inOut' }, 2.65)
+      .to(wipe, { clipPath: 'circle(150% at 50% 45%)', duration: 0.8, ease: 'expo.inOut' }, 3.2)
+      .add(go, 3.95)
       // si la redirection n'a pas eu lieu (navigateur qui bloque), on propose le lien
-      .add(() => { wipe.remove(); gsap.to('.lo__fallback', { opacity: 1, duration: 0.5 }); $('.lo__msg').textContent = 'Votre carton-réponse est prêt.'; }, 4.6);
+      .add(() => { wipe.remove(); gsap.to('.lo__fallback', { opacity: 1, duration: 0.5 }); $('.lo__msg').textContent = 'Votre carton-réponse est prêt.'; }, 5.2);
   }
 
   // Retour arrière depuis le formulaire : on referme proprement

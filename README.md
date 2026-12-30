@@ -45,5 +45,51 @@ Envoie **tout le dossier** sur GitHub, pas seulement les pages HTML. Pense aussi
 
 - Animations : GSAP 3 (ScrollTrigger, SplitText), en local dans `assets/js/`.
 - Si le téléphone ou l'ordinateur demande de réduire les animations, le site s'affiche directement, sans mouvement.
-- L'intro du sceau attend que l'invité appuie sur le sceau (clic, toucher, Entrée ou Espace) avant d'ouvrir la page d'accueil. Elle ne s'affiche qu'une fois par visite.
+- L'ouverture attend que l'invité touche l'écran (clic, toucher, Entrée ou Espace) avant d'ouvrir la page d'accueil. Elle ne s'affiche qu'une fois par visite.
 - `<meta name="robots" content="noindex">` empêche Google d'indexer le site.
+
+## Le cachet de cire
+
+- `assets/img/cire.webp` : le cachet complet (accueil, ouverture).
+- `assets/img/cire-mini.webp` : la version pour les petites tailles, initiales plus grandes (enveloppe, icône d'onglet).
+- `assets/img/cire-tournee.webp` et `cire-flanc.webp` : le cachet éclairé de côté et sa tranche, pour la rotation avec le volet droit.
+- Pour le placer ailleurs : `<div class="cire"></div>` ou `<div class="cire cire--mini"></div>`, avec une largeur et `aspect-ratio:1`.
+
+## L'ouverture
+
+- Deux volets de papier tenus par le cachet, avec une amarante et deux cosmos. Fichiers : `assets/css/ouverture.css`, `assets/js/ouverture.js`, images dans `assets/img/fleurs/`.
+- Elle s'affiche une fois par visite. Pour la revoir : ferme l'onglet et rouvre le site, ou utilise une fenêtre de navigation privée.
+- Épaisseur des volets : `--t` dans `ouverture.css`. La scène est éclairée d'en haut à droite.
+
+## La musique
+
+- Fichier : `assets/audio/musique.mp3` (2 min 31, en boucle). Pour en changer, remplace ce fichier par un autre du même nom, ou modifie `FICHIER` dans `assets/js/musique.js`. Au prochain déploiement, change aussi son nom si les visiteurs entendent encore l'ancienne (cache de 7 jours).
+- Volume : `VOLUME` dans `musique.js`, de 0 à 1.
+- Elle démarre quand l'invité ouvre les volets, continue sur la page des lieux, se tait quand on quitte l'onglet, et le choix « coupé » est retenu pour les visites suivantes.
+- Les navigateurs interdisent le son avant un geste : après un rechargement de page, elle peut attendre le premier toucher.
+- Le vinyle de l'accueil (`vinyle.webp`, et ses reflets fixes dans `vinyle-reflet.webp`) tourne à 33 tours ⅓ quand la musique joue et s'arrête quand on la coupe. Pour le ralentir, augmente `duration` dans la partie « Le vinyle » de `main.js`.
+
+## Le papier ivoire
+
+- `assets/img/papier-ivoire.webp` : la texture de papier épais, en tuile sans raccord. Elle est réglée au début de `style.css` : `--ivoire` (pages) et `--ivoire-clair` (cartons, cartes, cadres).
+- Pour l'atténuer, augmente les deux dernières lettres de `#fffdf68c` (00 = texture pleine, ff = invisible).
+
+## Fleurs et tissus qui flottent
+
+Les images sont dans `assets/img/deco/` : des cosmos et une amarante gravés (bordeaux, vert sage) et des morceaux de tissus drapés
+(kanvô béninois, pagne, madras martiniquais), tous avec le même effet hachuré que le cosmos de la pochette.
+
+Dans `index.html` et `lieu.html`, chaque pièce est une ligne `<div class="vol …">` entre `<!-- envol -->` et `<!-- /envol -->` :
+
+- `--x`, `--w` : position et largeur sur ordinateur, en % de la largeur de l'écran ; `--y` : hauteur dans la section ;
+- `--r` : inclinaison ; `--o` : opacité ;
+- `--mx`, `--my`, `--mw`, `--mo` : les mêmes réglages sur téléphone (sans eux, la pièce y est masquée par `vol--large`) ;
+- `data-course` : amplitude de la parallaxe en pixels (négatif = l'autre sens) ; `data-tour` : rotation pendant le défilement.
+
+Pour retirer une pièce, supprimez sa ligne.
+
+## L'enveloppe de réponse
+
+Elle est faite de calques 3D alignés, dans `assets/img/lettre/` : dos doublé, poche, ombre du rabat, rabat fermé, rabat ouvert, carton.
+Le cachet (`cire.webp`) est posé au centre exact et bouge avec le rabat. Les textes du carton se changent dans `.env__letter`
+(deux fois dans `index.html`, une fois dans `lieu.html`).

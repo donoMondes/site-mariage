@@ -13,19 +13,41 @@
   <meta property="og:image" content="assets/img/og.jpg">
   <link rel="preload" href="assets/fonts/playfair-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23C9935A'/%3E%3Ctext x='32' y='42' font-family='Georgia' font-style='italic' font-size='28' text-anchor='middle' fill='%232A0908'%3ES%26amp;D%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261230j">
-  <script>(function(d){d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');})(document.documentElement);</script>
+  <link rel="icon" type="image/webp" href="assets/img/cire-mini.webp">
+  <link rel="preload" as="image" href="assets/img/papier-bordeaux.webp" type="image/webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/img/cire.webp" type="image/webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/img/fleurs/amarante-scene.webp" type="image/webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/img/fleurs/cosmos-grand.webp" type="image/webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/img/fleurs/cosmos-petit.webp" type="image/webp" fetchpriority="high">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261230z">
+  <link rel="stylesheet" href="assets/css/ouverture.css?v=20261230z">
+  <script>(function(d){d.classList.add('js');try{if(sessionStorage.getItem('sd-ouvert'))d.classList.add('ouvert')}catch(e){}if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');})(document.documentElement);</script>
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
 <div class="vignette" aria-hidden="true"></div>
 
-<!-- Intro : le sceau qu'on brise pour ouvrir l'invitation -->
-<div class="intro" role="dialog" aria-modal="true" aria-labelledby="intro-hint">
-  <button class="intro__seal" type="button" aria-describedby="intro-cta"><span>S&amp;D</span><small>17·04·27</small><b class="sr-only">Ouvrir l’invitation</b></button>
-  <p class="intro__hint caps" id="intro-hint">Vous êtes invités</p>
-  <p class="intro__cta" id="intro-cta">Appuyez sur le sceau pour ouvrir l’invitation</p>
+<!-- Ouverture : deux volets tenus par le cachet de cire -->
+<div class="gate" tabindex="-1" role="dialog" aria-modal="true" aria-label="Vous êtes invités au mariage de Sarah et Donovan">
+  <div class="gate__shade" aria-hidden="true"></div>
+  <div class="gate__drop gate__drop--l" aria-hidden="true"></div><div class="gate__drop gate__drop--r" aria-hidden="true"></div>
+  <div class="gate__doors">
+    <div class="door door--l door--tranche" aria-hidden="true"><i class="door__side"></i></div>
+    <div class="door door--l door--volet" aria-hidden="true"><div class="door__face"><i class="door__emboss"></i><i class="door__light"></i><i class="door__cast"></i><i class="door__edge"></i><i class="door__turn"></i></div></div>
+    <div class="door door--r door--tranche" aria-hidden="true"><i class="door__side"></i></div>
+    <div class="door door--r door--volet" aria-hidden="true"><div class="door__face"><i class="door__emboss"></i><i class="door__light"></i><i class="door__cast"></i><i class="door__edge"></i><i class="door__turn"></i></div></div>
+  </div>
+  <div class="gate__fleurs" aria-hidden="true">
+    <div class="fl fl--ombre fl--loin" style="--px:13.4;--py:63.6;--ps:101.52;--lx:26.4;--ly:50.6;--ls:85.15"><img src="assets/img/fleurs/amarante-scene-ombre.webp" width="187" height="300" alt="" decoding="sync" fetchpriority="high"></div>
+    <div class="fl fl--fleur fl--loin" style="--px:17;--py:59;--ps:73.2;--lx:30;--ly:46;--ls:61.39"><img src="assets/img/fleurs/amarante-scene.webp" width="889" height="1636" alt="" decoding="sync" fetchpriority="high"></div>
+    <div class="fl fl--ombre fl--milieu" style="--px:41.4;--py:28.4;--ps:27.69;--lx:53.4;--ly:24.4;--ls:32.97"><img src="assets/img/fleurs/cosmos-petit-ombre.webp" width="300" height="282" alt="" decoding="sync" fetchpriority="high"></div>
+    <div class="fl fl--fleur fl--milieu" style="--px:44;--py:25;--ps:22.9;--lx:56;--ly:21;--ls:27.27"><img src="assets/img/fleurs/cosmos-petit.webp" width="698" height="647" alt="" decoding="sync" fetchpriority="high"></div>
+    <div class="fl fl--ombre fl--pres" style="--px:14.4;--py:17.8;--ps:52.78;--lx:23.4;--ly:14.8;--ls:55.42"><img src="assets/img/fleurs/cosmos-grand-ombre.webp" width="300" height="280" alt="" decoding="sync" fetchpriority="high"></div>
+    <div class="fl fl--fleur fl--pres" style="--px:18;--py:13;--ps:43.61;--lx:27;--ly:10;--ls:45.79"><img src="assets/img/fleurs/cosmos-grand.webp" width="894" height="822" alt="" decoding="sync" fetchpriority="high"></div>
+  </div>
+  <button class="gate__seal" type="button" aria-label="Ouvrir l’invitation"><span class="gate__wax" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b class="gate__face"></b><b class="gate__face gate__face--turn"></b></span></button>
+  <p class="gate__cta caps" aria-hidden="true"><span>Toucher</span><span>pour ouvrir</span></p>
+  <button class="son" type="button" aria-label="Couper la musique"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.4L12 18.4V5.6L7.4 9.5z"/><g class="on"><path d="M15.2 9.2a4 4 0 0 1 0 5.6"/><path d="M17.8 6.6a7.6 7.6 0 0 1 0 10.8"/></g><g class="off"><path d="m15.6 9.6 4.8 4.8"/><path d="m20.4 9.6-4.8 4.8"/></g></svg></button>
 </div>
 
 <header class="top">
@@ -33,8 +55,11 @@
   <nav class="top__nav caps" aria-label="Navigation principale">
     <a href="#programme">Programme</a><a href="#infos">Infos</a><a href="#faq">Questions</a><a href="#rsvp">RSVP</a>
   </nav>
-  <span class="top__no caps">N° 170427</span>
-  <button class="top__burger" aria-expanded="false" aria-controls="menu"><span class="caps">Menu</span><i></i><i></i></button>
+  <div class="top__fin">
+    <span class="top__no caps">N° 170427</span>
+    <button class="son" type="button" aria-label="Couper la musique"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.4L12 18.4V5.6L7.4 9.5z"/><g class="on"><path d="M15.2 9.2a4 4 0 0 1 0 5.6"/><path d="M17.8 6.6a7.6 7.6 0 0 1 0 10.8"/></g><g class="off"><path d="m15.6 9.6 4.8 4.8"/><path d="m20.4 9.6-4.8 4.8"/></g></svg></button>
+    <button class="top__burger" aria-expanded="false" aria-controls="menu"><span class="caps">Menu</span><i></i><i></i></button>
+  </div>
 </header>
 
 <div class="menu" id="menu" hidden>
@@ -68,9 +93,10 @@
 
     <div class="hero__obj" aria-hidden="true">
       <div class="tilt">
-        <img class="obj obj--pochette" src="assets/img/pochette.webp" alt="" width="720" height="1575" fetchpriority="high">
+        <div class="obj obj--vinyle"><img class="vinyle__disque" src="assets/img/vinyle.webp" alt="" width="1000" height="1000"><img src="assets/img/vinyle-reflet.webp" alt="" width="900" height="900"></div>
+        <img class="obj obj--pochette" src="assets/img/pochette.webp?v=3" alt="" width="720" height="1575" fetchpriority="high">
         <div class="obj obj--ticket"><img src="assets/img/ticket-mots.webp" alt="" width="480" height="720"><span class="caps">Admit two</span></div>
-        <div class="obj obj--seal gold-bg"><b>S&amp;D</b><small>17·04·27</small></div>
+        <div class="obj obj--seal cire"></div>
       </div>
     </div>
     <a class="hero__scroll caps" href="#programme" aria-label="Descendre vers le programme"><span>Défiler</span><i></i></a>
@@ -86,6 +112,10 @@
 
   <!-- ─────────── COMPTE À REBOURS ─────────── -->
   <section class="count" aria-labelledby="count-title">
+    <!-- envol -->
+    <div class="vol vol--pres" data-course="120" data-tour="7" style="--x:-5vw;--y:-14%;--w:29vw;--r:-9deg;--o:0.92;--mx:-40vw;--my:52%;--mw:64vw;--mo:0.7;--t:15.2s;--d:-12.3s" aria-hidden="true"><img src="assets/img/deco/tissu-madras-2.webp" alt="" width="692" height="643" loading="lazy"></div>
+    <div class="vol vol--milieu" data-course="-70" data-tour="-12" style="--x:80vw;--y:36%;--w:21vw;--r:12deg;--o:0.85;--mx:72vw;--my:66%;--mw:44vw;--mo:0.6;--t:18.7s;--d:-5.1s" aria-hidden="true"><img src="assets/img/deco/cosmos-bordeaux.webp" alt="" width="640" height="615" loading="lazy"></div>
+    <!-- /envol -->
     <p class="caps reveal-up">Le grand soir approche</p>
     <h2 id="count-title" class="sr-only">Compte à rebours</h2>
     <div class="count__grid" role="timer" aria-live="off">
@@ -97,6 +127,9 @@
 
   <!-- ─────────── PROGRAMME (billet) ─────────── -->
   <section class="prog" id="programme" aria-labelledby="prog-title">
+    <!-- envol -->
+    <div class="vol vol--pres" data-course="170" data-tour="-8" style="--x:86vw;--y:70%;--w:23vw;--r:14deg;--o:0.95;--mx:72vw;--my:90.5%;--mw:46vw;--mo:0.75;--t:17.1s;--d:-10.9s" aria-hidden="true"><img src="assets/img/deco/tissu-kanvo.webp" alt="" width="678" height="786" loading="lazy"></div>
+    <!-- /envol -->
     <div class="billet">
       <div class="billet__main">
         <img class="billet__cosmos" src="assets/img/cosmos-creme.webp" alt="" width="700" height="695" loading="lazy">
@@ -119,7 +152,10 @@
 
   <!-- ─────────── INFOS ─────────── -->
   <section class="infos" id="infos" aria-labelledby="infos-title">
-    <img class="depth depth--amar" src="assets/img/amarante.webp" alt="" width="520" height="747" loading="lazy" aria-hidden="true">
+    <!-- envol -->
+    <div class="vol vol--milieu" data-course="-90" data-tour="5" style="--x:4vw;--y:22%;--w:13vw;--r:9deg;--o:0.75;--mx:-16vw;--my:-3%;--mw:30vw;--mo:0.45;--t:16.3s;--d:-2.5s" aria-hidden="true"><img src="assets/img/deco/amarante-tombante.webp" alt="" width="460" height="900" loading="lazy"></div>
+    <div class="vol vol--pres" data-course="150" data-tour="-10" style="--x:-8vw;--y:66%;--w:24vw;--r:8deg;--o:0.95;--mx:-40vw;--my:87%;--mw:56vw;--mo:0.65;--t:11.2s;--d:-6.4s" aria-hidden="true"><img src="assets/img/deco/tissu-pagne-2.webp" alt="" width="712" height="704" loading="lazy"></div>
+    <!-- /envol -->
     <div class="sec-head">
       <p class="caps reveal-up">Infos pratiques</p>
       <h2 id="infos-title" class="title-split">Tout pour venir danser</h2>
@@ -139,6 +175,11 @@
 
   <!-- ─────────── FAQ ─────────── -->
   <section class="faq" id="faq" aria-labelledby="faq-title">
+    <!-- envol -->
+    <div class="vol vol--pres" data-course="140" data-tour="9" style="--x:79vw;--y:2%;--w:27vw;--r:-10deg;--o:0.95;--mx:76vw;--my:-1%;--mw:46vw;--mo:0.55;--t:17.0s;--d:-4.5s" aria-hidden="true"><img src="assets/img/deco/tissu-kanvo-2.webp" alt="" width="812" height="701" loading="lazy"></div>
+    <div class="vol vol--milieu vol--large" data-course="-60" data-tour="-14" style="--x:4vw;--y:20%;--w:14vw;--r:-20deg;--o:0.7;--t:15.0s;--d:-5.4s" aria-hidden="true"><img src="assets/img/deco/cosmos-sage.webp" alt="" width="541" height="600" loading="lazy"></div>
+    <div class="vol vol--milieu" data-course="70" data-tour="14" style="--x:-3vw;--y:76%;--w:18vw;--r:40deg;--o:0.9;--mx:74vw;--my:91%;--mw:42vw;--mo:0.6;--t:17.8s;--d:-14.2s" aria-hidden="true"><img src="assets/img/deco/tissu-madras.webp" alt="" width="712" height="786" loading="lazy"></div>
+    <!-- /envol -->
     <img class="depth depth--mots" src="assets/img/ticket-mots.webp" alt="" width="480" height="720" loading="lazy" aria-hidden="true">
     <div class="sec-head">
       <p class="caps reveal-up">Questions</p>
@@ -154,6 +195,9 @@
 
   <!-- ─────────── RSVP ─────────── -->
   <section class="rsvp" id="rsvp" aria-labelledby="rsvp-title">
+    <!-- envol -->
+    <div class="vol vol--milieu" data-course="-60" data-tour="12" style="--x:-10vw;--y:42%;--w:36vw;--r:0deg;--o:0.14;--mx:-34vw;--my:68%;--mw:90vw;--mo:0.12;--t:14.2s;--d:-15.0s" aria-hidden="true"><img src="assets/img/cosmos-creme.webp" alt="" width="700" height="695" loading="lazy"></div>
+    <!-- /envol -->
     <div class="rsvp__intro">
       <p class="caps reveal-up">RSVP · avant le 14 février 2027</p>
       <h2 id="rsvp-title" class="title-split">Votre place vous attend</h2>
@@ -162,10 +206,11 @@
     <div class="rsvp__card">
       <div class="env" aria-hidden="true">
         <div class="env__back"></div>
-        <div class="env__letter"><span class="caps">Carton-réponse</span><b>Sarah &amp; Donovan</b><small>17 · 04 · 27</small></div>
+        <div class="env__flap2"></div>
+        <div class="env__letter"><span class="caps">Carton-réponse</span><b>Sarah &amp; Donovan</b><small>17 · 04 · 27</small><em>Réponse souhaitée avant le 14 février 2027</em></div>
         <div class="env__front"></div>
-        <div class="env__flap"></div>
-        <div class="env__seal gold-bg">S&amp;D</div>
+        <div class="env__ombre"></div>
+        <div class="env__flap"><div class="env__seal cire"></div></div>
       </div>
       <a class="btn btn--gold js-rsvp" href="https://forms.gle/VOTRE-FORMULAIRE" target="_blank" rel="noopener"><span>Répondre à l’invitation</span></a>
       <p class="rsvp__note">Vous serez redirigés vers notre formulaire de réponse.</p>
@@ -187,10 +232,11 @@
   <div class="lo__stage">
     <div class="env env--big" aria-hidden="true">
         <div class="env__back"></div>
-        <div class="env__letter"><span class="caps">Carton-réponse</span><b>Sarah &amp; Donovan</b><small>17 · 04 · 27</small></div>
+        <div class="env__flap2"></div>
+        <div class="env__letter"><span class="caps">Carton-réponse</span><b>Sarah &amp; Donovan</b><small>17 · 04 · 27</small><em>Réponse souhaitée avant le 14 février 2027</em></div>
         <div class="env__front"></div>
-        <div class="env__flap"></div>
-        <div class="env__seal gold-bg">S&amp;D</div>
+        <div class="env__ombre"></div>
+        <div class="env__flap"><div class="env__seal cire"></div></div>
       </div>
   </div>
   <p class="lo__msg" id="lo-title">Ouverture de votre carton-réponse…</p>
@@ -200,6 +246,8 @@
 <script src="assets/js/gsap.min.js" defer></script>
 <script src="assets/js/ScrollTrigger.min.js" defer></script>
 <script src="assets/js/SplitText.min.js" defer></script>
-<script src="assets/js/main.js?v=20261230j" defer></script>
+<script src="assets/js/main.js?v=20261230z" defer></script>
+<script src="assets/js/ouverture.js?v=20261230z" defer></script>
+<script src="assets/js/musique.js?v=20261230z" defer></script>
 </body>
 </html>

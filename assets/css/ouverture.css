@@ -1,0 +1,96 @@
+/* ═════════ Ouverture : le faire-part à deux volets ═════════
+   Deux volets de papier bordeaux ferment l'écran, tenus par le cachet de cire ; une amarante et deux cosmos
+   sont posés sur le volet gauche. Un toucher : les volets pivotent, les fleurs s'écartent, la page sort de l'ombre.
+   Toute la scène est éclairée d'en haut à droite : les ombres tombent en bas à gauche. */
+
+.gate{display:none}
+.js:not(.ouvert) .gate{display:block}      /* sans JavaScript, ou si l'invité a déjà ouvert : pas de volets */
+.gate{position:fixed;inset:0;z-index:60;overflow:hidden;cursor:pointer;touch-action:manipulation;
+  perspective:max(1400px,220vw);perspective-origin:50% 46%;outline:0}
+.gate__shade{position:absolute;inset:0;background:radial-gradient(ellipse 70% 90% at 50% 45%,#2e0f08d9,#220a06f2)}
+.gate__doors{position:absolute;inset:0;perspective:inherit;perspective-origin:inherit}   /* pas de scène 3D commune : chaque volet est un bloc à part, sinon le navigateur les découpe entre eux */
+
+/* ── Les volets ── */
+.door{will-change:transform;position:absolute;top:-1px;bottom:-1px;width:50%;transform-style:preserve-3d}
+.door__face{position:absolute;inset:0;isolation:isolate;background:var(--papier),var(--bord)}
+.door--l{left:0;transform-origin:0 50%}
+.door--r{right:0;transform-origin:100% 50%}
+.door i{position:absolute;inset:0;pointer-events:none}
+/* lumière rasante venue du haut à droite, continue d'un volet à l'autre */
+.door__light{background:radial-gradient(ellipse 175% 105% at 100% 0,#ffd2b84d,#ffc9b51a 38%,#0000 66%),linear-gradient(215deg,#0000 38%,#1403038c)}
+.door--l .door__light{background:radial-gradient(ellipse 260% 115% at 200% 0,#ffc9b526,#0000 62%),linear-gradient(215deg,#1403031f,#140303b8)}
+/* le cosmos du faire-part, gaufré ton sur ton, à cheval sur les deux volets */
+.door__emboss{overflow:hidden;opacity:.13;--c:min(118vw,92vh)}
+.door__emboss::before{content:'';position:absolute;top:46%;width:var(--c);aspect-ratio:1;translate:0 -50%;background:url(../img/cosmos-creme.webp) center/contain no-repeat}
+.door--l .door__emboss::before{right:calc(var(--c)/-2)}
+.door--r .door__emboss::before{left:calc(var(--c)/-2)}
+/* tranche du papier et sillon entre les volets */
+.door__edge{width:30px}
+.door--l .door__edge{left:auto;right:0;background:linear-gradient(90deg,#0000,#14010194);border-right:1px solid #120303;filter:blur(1px)}
+.door--r .door__edge{right:auto;width:26px;background:linear-gradient(90deg,#3938381c,#00000000);border-left:1px solid #531f19;filter:blur(5px)}
+/* éclairage qui change quand les volets tournent */
+.door__turn{opacity:0}
+.door--l .door__turn{background:linear-gradient(90deg,#120303cc,#1203038c)}
+.door--r .door__turn{background:linear-gradient(90deg,#e8a08f1f,#e8a08f08)}
+
+/* ── L'épaisseur du carton : une tranche perpendiculaire à chaque volet, invisible fermé, qui se découvre en tournant ──
+   Même papier que les volets, assombri. --t règle l'épaisseur : minimum (téléphone), proportion, maximum (ordinateur). */
+.gate{--t:clamp(2px,2vw,4px)}
+.door .door__side{width:var(--t);top:-12px;bottom:-12px;backface-visibility:visible}
+.door--l .door__side{left:auto;transform-origin:100% 50%;transform:rotateY(-90deg);
+  background:linear-gradient(270deg,#3a0f0e80,#260908b3),var(--papier),var(--bord)}
+.door--r .door__side{right:auto;transform-origin:0 50%;transform:rotateY(90deg);
+  background:linear-gradient(90deg,#2a0a09a6,#1a0605cc),var(--papier),var(--bord)}
+/* l'arête de la face, qui prend la lumière avec le reste du volet */
+.door--l .door__turn{box-shadow:inset -1px 0 0 #ffd9c633}
+.door--r .door__turn{box-shadow:inset 1.5px 0 1px #ffe6d566}
+/* l'ombre des volets sur la page, qui suit leur bord */
+.gate__drop{position:absolute;top:0;bottom:0;width:26vw;opacity:0;will-change:transform}
+.gate__drop--l{left:50%;background:linear-gradient(90deg,#140403b3,#1404034d 34%,#0000)}
+.gate__drop--r{right:50%;background:linear-gradient(270deg,#140403b3,#1404034d 34%,#0000)}
+
+/* ── Le cachet de cire : même axe et même rotation que le volet droit, donc soudé à lui ──
+   Il est dessiné au-dessus des volets (et non dedans) pour que sa moitié gauche ne soit jamais coupée. */
+.gate{--s:clamp(80px, 47vw, 180px);--h:calc(var(--s)*.055)}
+.gate__seal{position:absolute;left:50%;top:46%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);padding:0;border:0;background:none;
+  transform-origin:calc(50vw + var(--s)/2) 50%;transform-style:preserve-3d;will-change:transform;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gate__wax{position:absolute;inset:0;transform-style:preserve-3d}
+.gate__wax>*{position:absolute;inset:0;background:url(../img/cire.webp) center/contain no-repeat}
+.gate__wax>i{background-image:url(../img/cire-flanc.webp)}                      /* l'épaisseur : des tranches empilées */
+.gate__wax>i:nth-child(1){transform:translateZ(0)}
+.gate__wax>i:nth-child(2){transform:translateZ(calc(var(--h)*.15))}
+.gate__wax>i:nth-child(3){transform:translateZ(calc(var(--h)*.3))}
+.gate__wax>i:nth-child(4){transform:translateZ(calc(var(--h)*.45)) scale(.998);filter:brightness(1.12)}
+.gate__wax>i:nth-child(5){transform:translateZ(calc(var(--h)*.6)) scale(.994);filter:brightness(1.3)}
+.gate__wax>i:nth-child(6){transform:translateZ(calc(var(--h)*.75)) scale(.988);filter:brightness(1.55)}
+.gate__wax>i:nth-child(7){transform:translateZ(calc(var(--h)*.88)) scale(.98);filter:brightness(1.85)}
+.gate__face{transform:translateZ(var(--h));backface-visibility:hidden}
+.gate__face--turn{background-image:url(../img/cire-tournee.webp)!important;transform:translateZ(calc(var(--h) + .4px));opacity:0}   /* le même cachet, éclairé une fois tourné */
+.gate__seal:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:50%}
+@media (hover:hover) and (pointer:fine){.gate__wax{transition:scale 200ms var(--ease)}.gate:hover .gate__wax{scale:1.03}}
+/* son ombre sur le papier, une moitié par volet */
+.door__cast{overflow:hidden}
+.door__cast::before{content:'';position:absolute;top:46%;width:var(--s);aspect-ratio:1;margin-top:calc(var(--s)*-.44);border-radius:50%;background:#0d0202;opacity:.62;filter:blur(calc(var(--s)*.055))}
+.door--l .door__cast::before{right:calc(var(--s)*-.44)}
+.door--r .door__cast::before{left:calc(var(--s)*-.56)}
+
+/* ── La consigne, de part et d'autre du sillon ── */
+.gate__cta{position:absolute;left:0;right:0;top:calc(46% + var(--s)*.5 + clamp(20px,3.4vh,40px));margin:0;display:grid;grid-template-columns:1fr 1fr;column-gap:36px;
+  color:#fff8eb;font-size:12px;text-shadow:0 1px 3px #0009;pointer-events:none}
+.gate__cta span:first-child{text-align:right;margin-right:-.3em}
+
+/* ── Amarante et cosmos ──
+   Positions en unités --f depuis le coin haut gauche : un jeu pour le téléphone (--p…), un pour l'ordinateur (--l…). */
+.gate{--f:min(1vw,.52vh)}
+.gate__fleurs{position:absolute;inset:0;pointer-events:none}
+.fl{position:absolute;--x:var(--px);--y:var(--py);--s:var(--ps);width:calc(var(--s)*var(--f));left:calc(var(--x)*var(--f));top:calc(var(--y)*var(--f));translate:-50% -50%}
+.fl img{display:block;width:100%;max-width:none;height:auto;will-change:transform}
+/* plus la fleur est proche de nous, plus son ombre est douce et décalée */
+.fl--ombre{opacity:.86} .fl--ombre.fl--pres,.fl--ombre.fl--milieu{opacity:.64}
+@media (min-aspect-ratio:1/1){
+  .gate{--f:min(1vh,.62vw)}
+  .fl{--x:var(--lx);--y:var(--ly);--s:var(--ls)}
+}
+
+/* ── Le bouton de la musique, sur les volets ── */
+.gate .son{position:absolute;z-index:3;top:calc((var(--top-h) - 44px)/2 + env(safe-area-inset-top));right:calc(var(--pad) - 10px);color:#fff8eb;filter:drop-shadow(0 1px 3px #0009)}
