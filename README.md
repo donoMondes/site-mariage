@@ -28,7 +28,11 @@ Site du mariage. C'est un site statique (HTML, CSS, JS) prêt pour GitHub Pages,
 
 ## Page « Les lieux »
 
-`lieu.html` présente l'église (cérémonie), puis le Château Arribas (réception), avec un plan Google Maps intégré et des boutons Itinéraire, Waze et Copier l'adresse. Pour les photos, dépose `assets/img/eglise.webp` et `assets/img/chateau.webp` (format paysage 4:3, environ 900 px de large) : elles apparaissent posées sur le plan, comme des tirages. Tant qu'un fichier manque, son cadre est simplement masqué. Les horaires (15h00 à l'église, 18h00 au château) sont repris dans `lieu.html` et dans le programme d'`index.html`.
+`lieu.html` présente l'église (cérémonie), puis le Château Arribas (réception), avec un plan Google Maps intégré et des boutons Itinéraire, Waze et Copier l'adresse. Les photos des lieux sont `assets/img/eglise.webp` et `assets/img/chateau.webp` (format 4:3, 900 × 675 px). Pour en changer, remplace simplement ces fichiers. Les horaires (15h00 à l'église, 18h00 au château) sont repris dans `lieu.html` et dans le programme d'`index.html`.
+
+## Après chaque modification du CSS ou du JS
+
+Envoie **tout le dossier** sur GitHub, pas seulement les pages HTML. Pense aussi à changer le numéro `?v=…` à la fin de `style.css` et `main.js` dans `index.html` et `lieu.html` (par exemple la date du jour) : les navigateurs rechargent alors forcément les nouveaux fichiers.
 
 ## Notes
 
