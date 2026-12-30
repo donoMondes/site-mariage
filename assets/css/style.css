@@ -293,7 +293,8 @@ body.menu-open .top{color:var(--cream);background:transparent;box-shadow:none;ba
 .stop__actions .link{min-height:44px}
 .map{grid-column:2;margin:0;position:relative;background:var(--cream-2);padding:10px;box-shadow:0 30px 60px #2e1a0e2e,0 0 0 1px #46131233}
 .map::before{content:'';position:absolute;inset:4px;border:1px solid #d9b47a99;pointer-events:none;z-index:1}
-.map iframe{display:block;width:100%;aspect-ratio:4/3.4;border:0;filter:sepia(.28) saturate(.85) contrast(1.04);transition:filter .6s var(--ease);background:#efe6d6}
+.map__frame{position:relative;width:100%;aspect-ratio:4/3.4;overflow:hidden;background:#efe6d6}
+.map iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;filter:sepia(.28) saturate(.85) contrast(1.04);transition:filter .6s var(--ease);background:#efe6d6}
 .map:hover iframe,.map:focus-within iframe{filter:none}
 .map__tag{position:absolute;z-index:2;left:22px;top:-14px;background:var(--bord);color:var(--cream);padding:8px 14px;font-size:10px;box-shadow:0 6px 14px #2e1a0e40}
 
@@ -325,12 +326,12 @@ body.menu-open .top{color:var(--cream);background:transparent;box-shadow:none;ba
   .stop--alt .stop__actions{justify-content:flex-start}
   .stop--alt .map{grid-column:1}
   .between{text-align:center;padding:10px 0 30px;background:var(--cream);max-width:440px;margin:0 auto;position:relative;z-index:1}
-  .map iframe{aspect-ratio:4/3.2}
+  .map__frame{aspect-ratio:4/3.2}
 }
 
 /* Photos des lieux : un tirage posé sur le plan */
 .stop__media{grid-column:2;position:relative;display:flex;flex-direction:column}
-.photo{position:relative;z-index:3;margin:0 0 -34px 6%;width:78%;align-self:flex-start;background:var(--cream-2);padding:10px 10px 0;rotate:-3deg;
+.photo{position:relative;z-index:3;order:2;margin:30px 4% 0 auto;width:78%;align-self:flex-end;background:var(--cream-2);padding:10px 10px 0;rotate:2.5deg;
   box-shadow:0 24px 44px #2e1a0e45,0 4px 10px #2e1a0e25}
 .photo img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;filter:sepia(.18) contrast(1.03)}
 .photo figcaption{padding:10px 4px 12px;text-align:center;color:var(--bord-2);font-size:10px}

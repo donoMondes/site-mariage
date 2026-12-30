@@ -285,6 +285,26 @@ const CONFIG = {
     cta.classList.toggle('is-on', heroGone && !(r.top < innerHeight && r.bottom > 0));
   }, { passive: true });
 
+  /* ═════════ Plans Google Maps : chargés une fois à leur taille finale ═════════ */
+  const maps = $$('.map iframe[data-src]');
+  if (maps.length) {
+    const load = f => { if (!f.src) requestAnimationFrame(() => { f.src = f.dataset.src; }); };
+    const mio = new IntersectionObserver(entries => entries.forEach(en => {
+      if (en.isIntersecting) { load(en.target); mio.unobserve(en.target); }
+    }), { rootMargin: '300px 0px' });
+    maps.forEach(f => mio.observe(f));
+    // Si la largeur change (rotation du téléphone, fenêtre redimensionnée), on recharge le plan à la bonne taille
+    let lastW = innerWidth, t;
+    addEventListener('resize', () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        if (Math.abs(innerWidth - lastW) < 40) return;
+        lastW = innerWidth;
+        maps.forEach(f => { if (f.src) { f.src = 'about:blank'; requestAnimationFrame(() => { f.src = f.dataset.src; }); } });
+      }, 400);
+    });
+  }
+
   /* ═════════ Copier une adresse ═════════ */
   $$('[data-copy]').forEach(b => b.addEventListener('click', async () => {
     const label = b.textContent;
