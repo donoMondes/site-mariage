@@ -1,0 +1,15 @@
+{
+  // Réglages Cloudflare du site. Le nom doit être celui du Worker dans votre tableau de bord.
+  "name": "sarah-donovan",
+  "main": "serveur/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS",
+    // Seules ces adresses passent par le serveur ; tout le reste du site est servi directement.
+    "run_worker_first": ["/api/*", "/reponses", "/reponses/*", "/serveur/*", "/wrangler.jsonc", "/README.md", "/.git/*"]
+  },
+  // La base de données : Cloudflare la crée tout seul au premier déploiement.
+  "d1_databases": [{ "binding": "DB" }],
+  "observability": { "enabled": true }
+}

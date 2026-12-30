@@ -1,0 +1,12 @@
+.git
+.github
+.wrangler
+node_modules
+serveur
+wrangler.jsonc
+README.md
+.assetsignore
+.gitignore
+.DS_Store
+.dev.vars
+.env

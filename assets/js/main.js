@@ -4,9 +4,8 @@
 const CONFIG = {
   // Date et heure de la cérémonie (heure de Paris)
   ceremony: '2027-04-17T15:00:00+02:00',
-  // Lien de votre Google Form (bouton « Partager » → icône lien, ex. https://forms.gle/…).
-  // Il est aussi écrit dans index.html (attribut href des boutons), qui sert si le JavaScript ne charge pas.
-  rsvpUrl: 'https://forms.gle/VOTRE-FORMULAIRE',
+  // Page du formulaire (les réponses arrivent dans la base Cloudflare, voir serveur/index.js)
+  rsvpUrl: 'repondre.html',
 };
 
 (() => {
@@ -339,18 +338,20 @@ const CONFIG = {
   /* ═════════ Bouton « Répondre » collant (mobile) ═════════ */
   const cta = $('.sticky-cta');
   const heroEl = $('.hero') || $('.page-hero'), rsvpEl = $('#rsvp');
-  const io = new IntersectionObserver(() => {
-    const heroGone = heroEl.getBoundingClientRect().bottom < 0;
-    const r = rsvpEl ? rsvpEl.getBoundingClientRect() : { top: 1e9, bottom: -1 };
-    const rsvpOn = r.top < innerHeight && r.bottom > 0;
-    cta.classList.toggle('is-on', heroGone && !rsvpOn);
-  }, { threshold: [0, 0.01] });
-  io.observe(heroEl); rsvpEl && io.observe(rsvpEl);
-  addEventListener('scroll', () => {
-    const heroGone = heroEl.getBoundingClientRect().bottom < 0;
-    const r = rsvpEl ? rsvpEl.getBoundingClientRect() : { top: 1e9, bottom: -1 };
-    cta.classList.toggle('is-on', heroGone && !(r.top < innerHeight && r.bottom > 0));
-  }, { passive: true });
+  if (cta) {
+    const io = new IntersectionObserver(() => {
+      const heroGone = heroEl.getBoundingClientRect().bottom < 0;
+      const r = rsvpEl ? rsvpEl.getBoundingClientRect() : { top: 1e9, bottom: -1 };
+      const rsvpOn = r.top < innerHeight && r.bottom > 0;
+      cta.classList.toggle('is-on', heroGone && !rsvpOn);
+    }, { threshold: [0, 0.01] });
+    io.observe(heroEl); rsvpEl && io.observe(rsvpEl);
+    addEventListener('scroll', () => {
+      const heroGone = heroEl.getBoundingClientRect().bottom < 0;
+      const r = rsvpEl ? rsvpEl.getBoundingClientRect() : { top: 1e9, bottom: -1 };
+      cta.classList.toggle('is-on', heroGone && !(r.top < innerHeight && r.bottom > 0));
+    }, { passive: true });
+  }
 
   /* ═════════ Plans Google Maps : chargés une fois à leur taille finale ═════════ */
   const maps = $$('.map iframe[data-src]');
@@ -395,18 +396,18 @@ const CONFIG = {
     });
   });
 
-  /* ═════════ Répondre : la lettre s'ouvre, puis direction le Google Form ═════════ */
+  /* ═════════ Répondre : la lettre s'ouvre, puis le carton devient le formulaire ═════════ */
   const lo = $('.letter-open');
+  if (!lo) return;      // page du formulaire
   $$('.js-rsvp').forEach(a => { a.href = CONFIG.rsvpUrl; });
   $('.lo__fallback').href = CONFIG.rsvpUrl;
 
   function go() {
-    // En plein écran (GitHub Pages) on reste dans le même onglet ; dans un cadre, on tente la fenêtre parente.
-    try { (window.top || window).location.href = CONFIG.rsvpUrl; } catch { location.href = CONFIG.rsvpUrl; }
+    location.href = CONFIG.rsvpUrl;
   }
 
   $$('.js-rsvp').forEach(a => a.addEventListener('click', e => {
-    if (!motionOK) return; // lien normal : le formulaire s'ouvre directement
+    if (!motionOK) return; // lien normal
     e.preventDefault();
     openLetter();
   }));

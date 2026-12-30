@@ -35,7 +35,7 @@
 
 /* ── L'épaisseur du carton : une tranche perpendiculaire à chaque volet, invisible fermé, qui se découvre en tournant ──
    Même papier que les volets, assombri. --t règle l'épaisseur : minimum (téléphone), proportion, maximum (ordinateur). */
-.gate{--t:clamp(2px,2vw,4px)}
+.gate{--t:clamp(7px,2vw,14px)}
 .door .door__side{width:var(--t);top:-12px;bottom:-12px;backface-visibility:visible}
 .door--l .door__side{left:auto;transform-origin:100% 50%;transform:rotateY(-90deg);
   background:linear-gradient(270deg,#3a0f0e80,#260908b3),var(--papier),var(--bord)}
@@ -51,7 +51,7 @@
 
 /* ── Le cachet de cire : même axe et même rotation que le volet droit, donc soudé à lui ──
    Il est dessiné au-dessus des volets (et non dedans) pour que sa moitié gauche ne soit jamais coupée. */
-.gate{--s:clamp(80px, 47vw, 180px);--h:calc(var(--s)*.055)}
+.gate{--s:clamp(176px,47vw,248px);--h:calc(var(--s)*.055)}
 .gate__seal{position:absolute;left:50%;top:46%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);padding:0;border:0;background:none;
   transform-origin:calc(50vw + var(--s)/2) 50%;transform-style:preserve-3d;will-change:transform;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .gate__wax{position:absolute;inset:0;transform-style:preserve-3d}

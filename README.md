@@ -1,30 +1,22 @@
 # Sarah & Donovan · 17.04.27
 
-Site du mariage. C'est un site statique (HTML, CSS, JS) prêt pour GitHub Pages, sans étape de build.
+Site du mariage, hébergé sur Cloudflare (Workers) depuis ce dépôt GitHub. Chaque envoi sur GitHub met le site à jour.
 
-## Mettre en ligne sur GitHub Pages
+## Les réponses des invités
 
-1. Crée un dépôt sur GitHub, par exemple `mariage`.
-2. Dépose tout le contenu de ce dossier à la racine du dépôt (`index.html` doit être à la racine).
-3. Dans le dépôt, va dans **Settings → Pages**. Sous *Build and deployment*, choisis **Deploy from a branch**, puis la branche `main` et le dossier `/ (root)`.
-4. Le site est en ligne quelques minutes plus tard, à l'adresse `https://<ton-pseudo>.github.io/mariage/`.
-
-### Avec ton propre nom de domaine
-
-1. Achète le domaine (par exemple `sarah-et-donovan.fr`).
-2. Dans **Settings → Pages → Custom domain**, entre le domaine.
-3. Chez ton registrar, crée un enregistrement `CNAME` pour `www` vers `<ton-pseudo>.github.io`, et les enregistrements `A` de l'apex vers les IP indiquées dans la doc GitHub Pages.
-4. Coche **Enforce HTTPS** une fois le certificat prêt.
+- Les boutons « Répondre à l'invitation » mènent à `repondre.html` : une ligne par personne (nom, oui ou non, alimentation particulière).
+- Les réponses arrivent dans une base de données Cloudflare D1, créée toute seule au premier déploiement (`wrangler.jsonc`).
+- Pour les lire : **`/reponses`** à la suite de l'adresse du site. Totaux, liste pour le traiteur, export Excel.
+- Le mot de passe se choisit dans Cloudflare : le Worker → **Settings → Variables and Secrets → Add**, type **Secret**, nom `MOT_DE_PASSE`. Ne l'écris jamais dans ce dépôt.
+- Le code du serveur est dans `serveur/index.js`. La commande de déploiement doit être `npx wrangler deploy`.
+- Un invité peut modifier sa réponse depuis le même appareil. S'il répond depuis un autre, la page signale « en double ? ».
+- Après le mariage, pense à effacer les réponses : tableau de bord Cloudflare → **Storage & Databases → D1** → supprimer la base.
 
 ## À personnaliser
 
 - **Textes** : tout est dans `index.html` (lieu, horaires, FAQ). Les liens à remplacer sont les `href="#"`.
 - **Date du compte à rebours** : en haut de `assets/js/main.js`, dans `CONFIG.ceremony`.
-- **Lien du Google Form** : dans Google Forms, clique sur **Envoyer → icône lien**, coche « Raccourcir l'URL », puis copie le lien (`https://forms.gle/…`). Colle-le à deux endroits :
-  1. dans `assets/js/main.js`, à la ligne `CONFIG.rsvpUrl` ;
-  2. dans `index.html`, en remplaçant partout `https://forms.gle/VOTRE-FORMULAIRE` (« Rechercher et remplacer »). Ce lien sert si le JavaScript ne charge pas.
-
-  Un clic sur « Répondre à l'invitation » joue l'animation de la lettre (≈ 3 s), puis ouvre le formulaire dans le même onglet. Si l'appareil demande moins d'animations, le formulaire s'ouvre directement dans un nouvel onglet.
+- **Formulaire** : les textes sont dans `repondre.html`, les messages de remerciement dans `assets/js/reponse.js`.
 
 ## Page « Les lieux »
 
@@ -32,7 +24,7 @@ Site du mariage. C'est un site statique (HTML, CSS, JS) prêt pour GitHub Pages,
 
 ## Après chaque modification du CSS ou du JS
 
-Envoie **tout le dossier** sur GitHub, pas seulement les pages HTML. Pense aussi à changer le numéro `?v=…` à la fin de `style.css` et `main.js` dans `index.html` et `lieu.html` (par exemple la date du jour) : les navigateurs rechargent alors forcément les nouveaux fichiers.
+Envoie **tout le dossier** sur GitHub, pas seulement les pages HTML. Pense aussi à changer le numéro `?v=…` à la fin de `style.css` et `main.js` dans `index.html`, `lieu.html` et `repondre.html` (par exemple la date du jour) : les navigateurs rechargent alors forcément les nouveaux fichiers.
 
 ## Profondeur et parallaxe
 
