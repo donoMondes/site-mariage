@@ -14,7 +14,7 @@
   <link rel="preload" href="assets/fonts/playfair-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" type="image/webp" href="assets/img/cire-mini.webp">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261231b">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261231c">
   <script>(function(d){d.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');})(document.documentElement);</script>
 </head>
 <body>
@@ -24,7 +24,7 @@
 <header class="top">
   <a class="top__brand caps" href="index.html">Sarah &amp; Donovan</a>
   <nav class="top__nav caps" aria-label="Navigation principale">
-    <a href="index.html#programme">Programme</a><a href="index.html#infos">Infos</a><a href="index.html#faq">Questions</a><a href="repondre.html" aria-current="page">RSVP</a>
+    <a href="index.html#programme">Programme</a><a href="index.html#lieux">Lieux</a><a href="index.html#faq">Questions</a><a href="repondre.html" aria-current="page">RSVP</a>
   </nav>
   <div class="top__fin">
     <span class="top__no caps">N° 170427</span>
@@ -38,10 +38,9 @@
   <nav class="menu__links" aria-label="Menu mobile">
     <a href="index.html"><small>01</small>Accueil</a>
     <a href="index.html#programme"><small>02</small>Programme</a>
-    <a href="lieu.html"><small>03</small>Les lieux</a>
-    <a href="index.html#infos"><small>04</small>Infos pratiques</a>
-    <a href="index.html#faq"><small>05</small>Questions</a>
-    <a href="repondre.html" aria-current="page"><small>06</small>Répondre</a>
+    <a href="index.html#lieux"><small>03</small>Les lieux</a>
+    <a href="index.html#faq"><small>04</small>Questions</a>
+    <a href="repondre.html" aria-current="page"><small>05</small>Répondre</a>
   </nav>
   <p class="menu__foot caps">Samedi 17 avril 2027</p>
 </div>
@@ -49,10 +48,10 @@
 <main id="contenu">
   <section class="rep" aria-labelledby="rep-title">
     <!-- envol -->
-    <div class="vol vol--pres" data-course="90" data-tour="8" style="--x:-7vw;--y:9%;--w:24vw;--r:-12deg;--o:0.92;--mx:-46vw;--my:1%;--mw:60vw;--mo:0.45;--t:14.8s;--d:-14.9s" aria-hidden="true"><img src="assets/img/deco/tissu-madras-2.webp" alt="" width="692" height="643" loading="lazy"></div>
-    <div class="vol vol--milieu" data-course="-50" data-tour="-12" style="--x:84vw;--y:13%;--w:15vw;--r:14deg;--o:0.8;--mx:86vw;--my:4%;--mw:34vw;--mo:0.5;--t:12.1s;--d:-12.4s" aria-hidden="true"><img src="assets/img/deco/cosmos-bordeaux.webp" alt="" width="640" height="615" loading="lazy"></div>
-    <div class="vol vol--pres" data-course="100" data-tour="9" style="--x:84vw;--y:70%;--w:22vw;--r:-8deg;--o:0.92;--mx:74vw;--my:93%;--mw:48vw;--mo:0.5;--t:17.5s;--d:-13.9s" aria-hidden="true"><img src="assets/img/deco/tissu-kanvo-2.webp" alt="" width="812" height="701" loading="lazy"></div>
-    <div class="vol vol--milieu vol--large" data-course="-50" data-tour="5" style="--x:3vw;--y:62%;--w:10vw;--r:8deg;--o:0.7;--t:11.1s;--d:-6.2s" aria-hidden="true"><img src="assets/img/deco/amarante-tombante.webp" alt="" width="460" height="900" loading="lazy"></div>
+    <div class="vol vol--pres" data-course="90" data-tour="8" style="--x:-7vw;--y:9%;--w:24vw;--r:-12deg;--o:0.92;--mx:-46vw;--my:1%;--mw:60vw;--mo:0.45;--t:18.0s;--d:-3.1s" aria-hidden="true"><img src="assets/img/deco/tissu-madras-2.webp" alt="" width="692" height="643" loading="lazy"></div>
+    <div class="vol vol--milieu" data-course="-50" data-tour="-12" style="--x:84vw;--y:13%;--w:15vw;--r:14deg;--o:0.8;--mx:86vw;--my:4%;--mw:34vw;--mo:0.5;--t:16.6s;--d:-8.8s" aria-hidden="true"><img src="assets/img/deco/cosmos-bordeaux.webp" alt="" width="640" height="615" loading="lazy"></div>
+    <div class="vol vol--pres" data-course="100" data-tour="9" style="--x:84vw;--y:70%;--w:22vw;--r:-8deg;--o:0.92;--mx:74vw;--my:93%;--mw:48vw;--mo:0.5;--t:18.6s;--d:-3.9s" aria-hidden="true"><img src="assets/img/deco/tissu-kanvo-2.webp" alt="" width="812" height="701" loading="lazy"></div>
+    <div class="vol vol--milieu vol--large" data-course="-50" data-tour="5" style="--x:3vw;--y:62%;--w:10vw;--r:8deg;--o:0.7;--t:15.3s;--d:-13.4s" aria-hidden="true"><img src="assets/img/deco/amarante-tombante.webp" alt="" width="460" height="900" loading="lazy"></div>
     <!-- /envol -->
     <div class="rep__tete">
       <p class="caps">RSVP · avant le 14 février 2027</p>
@@ -103,8 +102,8 @@
 <script src="assets/js/gsap.min.js" defer></script>
 <script src="assets/js/ScrollTrigger.min.js" defer></script>
 <script src="assets/js/SplitText.min.js" defer></script>
-<script src="assets/js/main.js?v=20261231b" defer></script>
-<script src="assets/js/reponse.js?v=20261231b" defer></script>
-<script src="assets/js/musique.js?v=20261231b" defer></script>
+<script src="assets/js/main.js?v=20261231c" defer></script>
+<script src="assets/js/reponse.js?v=20261231c" defer></script>
+<script src="assets/js/musique.js?v=20261231c" defer></script>
 </body>
 </html>

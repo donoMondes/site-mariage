@@ -121,7 +121,7 @@ const CONFIG = {
     });
 
     // Petits textes
-    ScrollTrigger.batch('main .reveal-up:not(.hero .reveal-up):not(.page-hero .reveal-up)', {
+    ScrollTrigger.batch('main .reveal-up:not(.hero .reveal-up)', {
       start: 'top 90%', once: true,
       onEnter: els => gsap.fromTo(els, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 1, stagger: 0.1, ease: 'expo.out' }),
     });
@@ -147,13 +147,6 @@ const CONFIG = {
       });
     });
     gsap.to('.billet__cosmos', { rotation: 60, ease: 'none', scrollTrigger: { trigger: '.billet', scrub: 1 } });
-
-    // Cartes infos
-    ScrollTrigger.batch('.card', {
-      start: 'top 88%', once: true,
-      onEnter: els => gsap.fromTo(els, { y: 60, opacity: 0, rotationX: -12, transformPerspective: 800 },
-        { y: 0, opacity: 1, rotationX: 0, duration: 1.2, stagger: 0.12, ease: 'expo.out', clearProps: 'transform' }),
-    });
 
     // L'enveloppe arrive ; au survol, le rabat se soulève un peu avec son cachet (CSS)
     gsap.timeline({ scrollTrigger: { trigger: '.rsvp__card', start: 'top 80%', once: true } })
@@ -215,7 +208,6 @@ const CONFIG = {
       dof('.count__grid', { rise: 50 });
       dof('.billet', { rise: 80, sink: 40 });
       dof('.sec-head');
-      dof('.cards', { rise: 70 });
       dof('.faq__list');
       dof('.rsvp__intro', { rise: 50 });
       dof('.rsvp__card', { rise: 90, sink: 40 });
@@ -224,8 +216,6 @@ const CONFIG = {
       dof('.stop__body', { rise: 50 });
       dof('.stop__media', { rise: 90, sink: 40 });
       dof('.between', { rise: 40 });
-      if ($('.page-hero')) gsap.to('.page-hero', { y: 40, scale: 0.97, opacity: 0.3, filter: f(blur * 0.7), ease: 'none',
-        scrollTrigger: { trigger: '.page-hero', start: 'top top', end: 'bottom top', scrub: 0.6 } });
       return () => root.style.removeProperty('--dof-max');
     });
 
@@ -243,20 +233,11 @@ const CONFIG = {
     countdown(false);
   }
 
-  /* ═════════ Page « Les lieux » ═════════ */
+  /* ═════════ Les lieux ═════════ */
   function lieuxMotion() {
-    // En-tête : le texte et le petit itinéraire apparaissent
-    gsap.timeline({ defaults: { ease: 'expo.out' } })
-      .fromTo('.page-hero .reveal-up', { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1, stagger: 0.12 }, 0.2)
-      .from('.page-hero__amar', { y: -70, opacity: 0, duration: 1.8, ease: 'power3.out' }, 0)
-      .from('.trip__dash', { scaleX: 0, duration: 1.2, ease: 'power3.inOut' }, 0.6);
-
-    // L'amarante de l'en-tête recule quand on descend (plan lointain)
-    gsap.to('.page-hero__amar', { yPercent: 25, ease: 'none', scrollTrigger: { trigger: '.page-hero', start: 'top top', end: 'bottom top', scrub: 0.6 } });
-
     // Le fil doré se trace au fil du scroll, de l'église au château
     gsap.fromTo('.route__fill', { scaleY: 0 }, { scaleY: 1, ease: 'none',
-      scrollTrigger: { trigger: '.lieux', start: 'top 60%', end: 'bottom 70%', scrub: 0.6 } });
+      scrollTrigger: { trigger: '.trajet', start: 'top 60%', end: 'bottom 70%', scrub: 0.6 } });
 
     $$('.stop').forEach(stop => {
       const tl = gsap.timeline({ scrollTrigger: { trigger: stop, start: 'top 75%', once: true } });
@@ -337,7 +318,7 @@ const CONFIG = {
 
   /* ═════════ Bouton « Répondre » collant (mobile) ═════════ */
   const cta = $('.sticky-cta');
-  const heroEl = $('.hero') || $('.page-hero'), rsvpEl = $('#rsvp');
+  const heroEl = $('.hero'), rsvpEl = $('#rsvp');
   if (cta) {
     const io = new IntersectionObserver(() => {
       const heroGone = heroEl.getBoundingClientRect().bottom < 0;
@@ -411,10 +392,6 @@ const CONFIG = {
     e.preventDefault();
     openLetter();
   }));
-
-  // Page « Les lieux » : l'enveloppe n'y est pas affichée, on prépare ses images pour qu'elle s'ouvre sans attendre
-  if (motionOK && !$('.rsvp__card')) addEventListener('load', () => setTimeout(() =>
-    ['dos', 'poche', 'ombre-rabat', 'rabat', 'rabat-ouvert', 'carton'].forEach(n => { new Image().src = `assets/img/lettre/${n}.webp?v=2`; }), 1200));
 
   function openLetter() {
     lo.hidden = false;
